@@ -22,6 +22,7 @@ from . import dataset_api, shots
 from .authentication import analyze_authentication
 from .recommendations import get_storage_recommendations, get_grading_service_recommendations, get_ceiling_explanation
 from .batch_analysis import analyze_batch_trends, compare_card_to_batch
+from .advanced_ml import ensemble_grade_prediction, calculate_confidence_interval
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_BATCH_CARDS = 100
@@ -336,6 +337,48 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
         comparison = compare_card_to_batch(rec.get("result", {}), batch_stats)
         return comparison
+
+    @app.get("/api/history/{aid}/advanced-assessment")
+    def advanced_assessment(aid: str):
+        """Get advanced ML ensemble assessment with confidence intervals."""
+        rec = store.get(aid)
+        if rec is None:
+            raise HTTPException(404, "Unknown analysis id")
+
+        result = rec.get("result", {})
+        findings = []
+        for side in ("front", "back"):
+            side_data = result.get(side, {})
+            if side_data.get("findings"):
+                findings.extend(side_data["findings"])
+
+        assessment = ensemble_grade_prediction(findings)
+        confidence_lower, confidence_upper = calculate_confidence_interval(assessment)
+
+        return {
+            "conservative_grade": assessment.conservative_grade,
+            "likely_grade": assessment.likely_grade,
+            "optimistic_grade": assessment.optimistic_grade,
+            "confidence": assessment.confidence,
+            "psa10_probability": assessment.psa10_probability,
+            "confidence_interval": {
+                "lower": confidence_lower,
+                "upper": confidence_upper,
+                "confidence_level": 0.95
+            },
+            "quality_metrics": assessment.quality_metrics,
+            "top_defects": [
+                {
+                    "category": d.category,
+                    "severity": d.severity,
+                    "confidence": d.confidence,
+                    "model_votes": d.model_votes,
+                    "psa_comparison": d.comparison_to_psa
+                }
+                for d in assessment.defects[:10]
+            ]
+        }
+
     dataset_api.register(app, store)
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
