@@ -152,21 +152,21 @@ def build_pdf(record: dict, image_paths: dict, evidence_dir: Path | None = None)
             if r["inspectable"] != "yes":
                 story.append(Paragraph(f"• {r['label']}: {r['inspectable']}. " + " ".join(r["reasons"] + r["requests"]), small))
         story.append(Paragraph(s["resolution"]["note"], small))
-        shown = [f for f in s["findings"] if f["status"] != "rejected" and f["category"] != "glare_region"]
+        shown = [finding for finding in s["findings"] if finding["status"] != "rejected" and finding["category"] != "glare_region"]
         if shown:
             story.append(Paragraph(f"{side.capitalize()} findings ({len(shown)})", h2))
-        for f in shown[:40]:
-            state = "CONFIRMED" if f["status"] == "confirmed" else "unconfirmed candidate"
-            story.append(Paragraph(f"<b>{f['id']}</b> {f['label']} ({f['target'].replace('_', ' ')}, {f['severity']}) — {state}", body))
-            story.append(Paragraph(f["summary"].replace("²", "2"), small))
-            story.append(Paragraph(f"Classification: {f['classification_text']}. " + " ".join(f["classification_reasons"]), small))
-            det = f["detector"]
+        for finding in shown[:40]:
+            state = "CONFIRMED" if finding["status"] == "confirmed" else "unconfirmed candidate"
+            story.append(Paragraph(f"<b>{finding['id']}</b> {finding['label']} ({finding['target'].replace('_', ' ')}, {finding['severity']}) — {state}", body))
+            story.append(Paragraph(finding["summary"].replace("²", "2"), small))
+            story.append(Paragraph(f"Classification: {finding['classification_text']}. " + " ".join(finding["classification_reasons"]), small))
+            det = finding["detector"]
             story.append(Paragraph(f"Detector {det['id']} v{det['version']} (classical CV, not a trained model, uncalibrated)."
-                                   + (f" Reviewed by {f['review']['reviewer']}: {f['review']['note']}" if f.get("review") else ""), small))
+                                   + (f" Reviewed by {finding['review']['reviewer']}: {finding['review']['note']}" if finding.get("review") else ""), small))
             if evidence_dir is not None:
                 imgs = []
-                for key in ("primary_annotated", "primary_original") + tuple(k for k in f["evidence"].get("files", {}) if k.startswith(("light_", "macro_"))):
-                    rec = f["evidence"].get("files", {}).get(key)
+                for key in ("primary_annotated", "primary_original") + tuple(k for k in finding["evidence"].get("files", {}) if k.startswith(("light_", "macro_"))):
+                    rec = finding["evidence"].get("files", {}).get(key)
                     if not rec:
                         continue
                     p = evidence_dir / rec["file"]

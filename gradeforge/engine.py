@@ -210,7 +210,7 @@ def assess_card(front: dict | None, back: dict | None, std: Standards | None = N
             roi = comp.get(roi_id, {"inspectable": "yes", "reasons": []})
             note = " ".join(roi["reasons"])
             if state in ("fail_confirmed", "fail_candidate", "borderline"):
-                observed = f"{len(fs)} finding(s): " + ", ".join(f"{f['id']} {f['label'].lower()}" for f in fs[:4])
+                observed = f"{len(fs)} finding(s): " + ", ".join(f"{finding['id']} {finding['label'].lower()}" for finding in fs[:4])
                 add(item_id, label, observed, state, (detail + " " + note).strip(), cap)
                 checklist[-1]["finding_ids"] = ids
             elif roi["inspectable"] == "yes":
