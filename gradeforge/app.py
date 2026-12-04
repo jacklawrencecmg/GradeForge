@@ -26,8 +26,14 @@ from .advanced_ml import ensemble_grade_prediction, calculate_confidence_interva
 from .market_intelligence import (
     calculate_grading_roi, analyze_investment_potential,
     get_psa_benchmark, calculate_portfolio_metrics
+from .photo_validation import validate_photo
+    calculate_grading_roi, analyze_investment_potential,
+    get_psa_benchmark, calculate_portfolio_metrics
 )
 from .market_intelligence import (
+    calculate_grading_roi, analyze_investment_potential,
+    get_psa_benchmark, calculate_portfolio_metrics
+from .photo_validation import validate_photo
     calculate_grading_roi, analyze_investment_potential,
     get_psa_benchmark, calculate_portfolio_metrics
 )
@@ -38,7 +44,6 @@ MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
 STATIC = Path(__file__).parent / "static"
 IMG_RE = re.compile(r"^(?P<card>.+?)_(?P<side>front|back)\.(jpg|jpeg|png|webp|bmp|tif|tiff)$", re.I)
 
-
 class Review(BaseModel):
     action: str
     reviewer: str = Field(default="", max_length=80)
@@ -46,14 +51,12 @@ class Review(BaseModel):
     evidence_keys: list[str] = Field(default_factory=list, max_length=20)
     severity: str | None = None
 
-
 class ManualFinding(BaseModel):
     box: list[float] = Field(min_length=4, max_length=4)
     target: str
     severity: str = "minor"
     note: str = Field(max_length=1000)
     reviewer: str = Field(default="", max_length=80)
-
 
 class Outcome(BaseModel):
     psa_grade: int = Field(ge=1, le=10)
@@ -66,7 +69,6 @@ class Outcome(BaseModel):
     excluded: bool = False
     exclude_reason: str = Field(default="", max_length=200)
 
-
 async def _read(upload: UploadFile | None) -> bytes | None:
     if upload is None or not upload.filename:
         return None
@@ -74,7 +76,6 @@ async def _read(upload: UploadFile | None) -> bytes | None:
     if len(data) > MAX_FILE_BYTES:
         raise HTTPException(413, f"{upload.filename} exceeds {MAX_FILE_BYTES // (1024 * 1024)} MB")
     return data or None
-
 
 def create_app(data_dir: str | Path | None = None) -> FastAPI:
     app = FastAPI(title="GradeForge", version=__version__)
@@ -282,7 +283,6 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         return Response(pdf, media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="gradeforge_{aid}.pdf"'})
 
-
     @app.get("/api/history/{aid}/authentication")
     def authentication(aid: str):
         """Get authentication analysis for a card."""
@@ -387,7 +387,6 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             ]
         }
 
-
     @app.get("/api/history/{aid}/market-data")
     def market_data(aid: str):
         """Get market valuation and grading ROI analysis."""
@@ -435,6 +434,31 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         metrics = calculate_portfolio_metrics(cards)
         return metrics
 
+
+    @app.post("/api/validate-photo")
+    async def validate_photo_endpoint(file: UploadFile = File(...)):
+        """Validate uploaded photo for analysis quality."""
+        data = await _read(file)
+        if not data:
+            return {
+                "is_acceptable": False,
+                "quality_score": 0,
+                "issues": ["File is empty or too large"],
+                "warnings": [],
+                "recommendations": ["Upload a valid photo under 30MB"],
+                "details": {}
+            }
+
+        validation = validate_photo(data)
+        return {
+            "is_acceptable": validation.is_acceptable,
+            "quality_score": validation.quality_score,
+            "issues": validation.issues,
+            "warnings": validation.warnings,
+            "recommendations": validation.recommendations,
+            "details": validation.details
+        }
+
     dataset_api.register(app, store)
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -444,6 +468,5 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         return FileResponse(STATIC / "index.html")
 
     return app
-
 
 app = create_app()
