@@ -15,8 +15,8 @@ def get_storage_recommendations(assessment: dict, card_condition: dict) -> dict:
     optimistic = assessment.get("optimistic_ceiling")
     psa10_status = assessment.get("psa10_eligibility", {}).get("status")
     num_findings = sum(1 for s in ("front", "back")
-                      for f in card_condition.get(s, {}).get("findings", [])
-                      if f.get("status") != "rejected")
+                      for finding in card_condition.get(s, {}).get("findings", [])
+                      if finding.get("status") != "rejected")
 
     # Decision logic
     if optimistic is None or conservative is None:
@@ -190,7 +190,7 @@ def _get_improvement_tips(findings_by_side: dict, limiting_factors: list) -> lis
     tips = []
 
     # If centering is limiting factor
-    centering_limited = any("Centering" in str(f.get("category", "")) for f in limiting_factors)
+    centering_limited = any("Centering" in str(factor.get("category", "")) for factor in limiting_factors)
     if centering_limited:
         tips.append({
             "type": "photography",
@@ -207,7 +207,7 @@ def _get_improvement_tips(findings_by_side: dict, limiting_factors: list) -> lis
         })
 
     # If unassessed items
-    if any("not assessed" in str(f.get("issue", "")) for f in limiting_factors):
+    if any("not assessed" in str(factor.get("issue", "")) for factor in limiting_factors):
         tips.append({
             "type": "photography",
             "action": "Photograph areas not assessed (back, corners, stain, print lines)",
