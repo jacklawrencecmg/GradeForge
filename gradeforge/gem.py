@@ -271,7 +271,7 @@ def analyze_gem(result: dict, std: Standards | None = None, traits: dict | None 
             else:
                 observed = {"clear": "No finding at adequate coverage.", "limited": "No finding, but coverage is incomplete.",
                             "not_assessable": "Not assessable from the supplied photos."}.get(st, "See notes.")
-            states = {f["id"]: finding_state(f) for f in fs if f["id"] in ids}
+            states = {finding["id"]: finding_state(finding) for finding in fs if finding["id"] in ids}
             chars.append({"id": cid, "label": label, "group": group, "side": name,
                           "basis": {"corners": "official", "edges": "secondary"}.get(group, "model"),
                           "finding_states": states,
@@ -300,10 +300,10 @@ def analyze_gem(result: dict, std: Standards | None = None, traits: dict | None 
                                 "or scratches; both count against a 10."], "detail": None, "priority_hint": 1 if chrome else 3})
 
     # --- eye appeal (informational, human) ---
-    flaws = [f for k in ("front", "back") for f in ((sides[k] or {}).get("findings", []) if sides[k] and sides[k].get("ok") else [])
-             if finding_state(f) in ("confirmed", "candidate") and f.get("severity") != "info"]
-    vis = [f["id"] for f in flaws if _visibility(f) == "visible"]
-    mag = [f["id"] for f in flaws if _visibility(f) == "magnification"]
+    flaws = [finding for k in ("front", "back") for finding in ((sides[k] or {}).get("findings", []) if sides[k] and sides[k].get("ok") else [])
+             if finding_state(finding) in ("confirmed", "candidate") and finding.get("severity") != "info"]
+    vis = [finding["id"] for finding in flaws if _visibility(finding) == "visible"]
+    mag = [finding["id"] for finding in flaws if _visibility(finding) == "magnification"]
     cen_f = next((c for c in chars if c["id"] == "front_centering"), None)
     chars.append({"id": "eye_appeal", "label": "Eye appeal", "group": "eye_appeal", "side": "both", "basis": "official",
                   "human_required": True, "status": "limited", "impact": "open", "grade_cap": (10, 10), "findings": vis + mag,
@@ -498,9 +498,9 @@ def _is_confirmed(result: dict, fid: str) -> bool:
     for k in ("front", "back"):
         s = result.get(k)
         if s and s.get("ok"):
-            for f in s["findings"]:
-                if f["id"] == fid:
-                    return f.get("status") == "confirmed"
+            for finding in s["findings"]:
+                if finding["id"] == fid:
+                    return finding.get("status") == "confirmed"
     return False
 
 
@@ -508,9 +508,9 @@ def _is_visible(result: dict, fid: str) -> bool:
     for k in ("front", "back"):
         s = result.get(k)
         if s and s.get("ok"):
-            for f in s["findings"]:
-                if f["id"] == fid:
-                    return _visibility(f) == "visible"
+            for finding in s["findings"]:
+                if finding["id"] == fid:
+                    return _visibility(finding) == "visible"
     return False
 
 
