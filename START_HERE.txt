@@ -1,0 +1,14 @@
+GRADEFORGE FOR WINDOWS - nothing to install
+===========================================
+1. Right-click the zip, choose Extract All, and extract to a normal folder (Documents is fine).
+   Do not run it from inside the zip.
+2. Open the GradeForge folder and double-click  GradeForge.bat
+   If Windows says it "protected your PC": More info > Run anyway.
+   If Windows Firewall asks about network access: choose Cancel/Block. GradeForge only needs to talk to your own computer.
+3. Your browser opens GradeForge at http://localhost:8000. Keep the black window open. Close it to stop.
+
+On the first page: upload a FRONT and a BACK photo of the card, press Analyze. Add extra photos of the same side taken
+with the light from a different direction for better scratch and dent checks.
+
+Your records and photos are saved in the "data" folder next to GradeForge.bat. Nothing is uploaded anywhere.
+This tool gives grade CEILINGS and reasons, not a guaranteed PSA grade. See README.md.
