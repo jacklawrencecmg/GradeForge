@@ -23,6 +23,14 @@ from .authentication import analyze_authentication
 from .recommendations import get_storage_recommendations, get_grading_service_recommendations, get_ceiling_explanation
 from .batch_analysis import analyze_batch_trends, compare_card_to_batch
 from .advanced_ml import ensemble_grade_prediction, calculate_confidence_interval
+from .market_intelligence import (
+    calculate_grading_roi, analyze_investment_potential,
+    get_psa_benchmark, calculate_portfolio_metrics
+)
+from .market_intelligence import (
+    calculate_grading_roi, analyze_investment_potential,
+    get_psa_benchmark, calculate_portfolio_metrics
+)
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_BATCH_CARDS = 100
@@ -378,6 +386,54 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
                 for d in assessment.defects[:10]
             ]
         }
+
+
+    @app.get("/api/history/{aid}/market-data")
+    def market_data(aid: str):
+        """Get market valuation and grading ROI analysis."""
+        rec = store.get(aid)
+        if rec is None:
+            raise HTTPException(404, "Unknown analysis id")
+
+        result = rec.get("result", {})
+        assessment = result.get("assessment", {})
+        label = rec.get("label", "Card")
+
+        cons_grade = assessment.get("conservative_ceiling", 1)
+        opt_grade = assessment.get("optimistic_ceiling", 10)
+
+        # Calculate ROI for different submission tiers
+        roi_results = {}
+        for tier in ["bulk", "standard", "express", "premium"]:
+            roi = calculate_grading_roi(label, cons_grade, opt_grade, tier)
+            roi_results[tier] = roi._asdict()
+
+        # Investment analysis
+        invest = analyze_investment_potential(label, opt_grade)
+
+        # PSA benchmarks
+        psa_bench = get_psa_benchmark(label, opt_grade)
+
+        return {
+            "label": label,
+            "current_grade": opt_grade,
+            "grading_roi_by_tier": roi_results,
+            "investment_analysis": invest._asdict(),
+            "psa_benchmarks": psa_bench,
+            "recommendation": "submit_for_grading" if max(r["net_profit"] for r in roi_results.values() if r) > 20 else "hold"
+        }
+
+    @app.post("/api/portfolio/metrics")
+    def portfolio_metrics(cards: list[dict] | None = None):
+        """Calculate metrics for a card portfolio."""
+        if cards is None:
+            # Use all cards from history
+            history_items = store.history()
+            cards = [store.get(item["id"]) for item in history_items]
+            cards = [{"name": c.get("label", ""), "grade": c.get("result", {}).get("assessment", {}).get("optimistic_ceiling", 1), "current_value": 100} for c in cards if c]
+
+        metrics = calculate_portfolio_metrics(cards)
+        return metrics
 
     dataset_api.register(app, store)
 
