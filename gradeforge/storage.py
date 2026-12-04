@@ -201,23 +201,23 @@ class Store:
         if rect is None or orig is None:
             raise ValueError("Stored photos are not available for this analysis.")
         reviewer = (reviewer or "").strip()[:80] or "unnamed reviewer"
-        n = 1 + sum(1 for f in s["findings"] if f["category"] == "manual")
+        n = 1 + sum(1 for finding in s["findings"] if finding["category"] == "manual")
         from .findings import new_finding
-        f = new_finding(side, "manual", target, [x, y, bw, bh], {"strength": 0.0}, severity, "manual_observation",
+        finding = new_finding(side, "manual", target, [x, y, bw, bh], {"strength": 0.0}, severity, "manual_observation",
                         ["Entered by a person; the evidence crops show the marked region of the stored photo."],
                         "manual.person", note.strip()[:300])
-        f["id"] = f"{side[0]}m{n:02d}"
+        finding["id"] = f"{side[0]}m{n:02d}"
         M = np.array(s["detection"]["transform_original_to_canvas"], np.float64)
-        files = write_evidence([f], side, rect, orig, M, s["detection"]["source_scale"], [], None, [],
+        files = write_evidence([finding], side, rect, orig, M, s["detection"]["source_scale"], [], None, [],
                                [{"role": "primary", "sha256": s["detection"]["source_sha256"]}])
         ev = self.dir / "evidence" / aid
         for name, data in files.items():
             (ev / name).write_bytes(data)
-        f["status"] = "confirmed"
-        f["review"] = {"action": "manual_entry", "reviewer": reviewer, "note": note[:1000],
+        finding["status"] = "confirmed"
+        finding["review"] = {"action": "manual_entry", "reviewer": reviewer, "note": note[:1000],
                        "evidence_keys": ["primary_original", "primary_canvas"], "time": time.time()}
-        s["findings"].append(f)
-        self._log(aid, side, f["id"], "manual_entry", reviewer, note, {"box": [x, y, bw, bh], "target": target,
+        s["findings"].append(finding)
+        self._log(aid, side, finding["id"], "manual_entry", reviewer, note, {"box": [x, y, bw, bh], "target": target,
                                                                       "post_outcome": self._post_outcome(aid, rec)})
         self._refresh(aid, rec["result"])
         return rec["result"]
