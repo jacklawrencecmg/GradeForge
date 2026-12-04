@@ -19,6 +19,9 @@ from .report import build_pdf
 from .standards import available_versions, load_standards
 from .storage import Store
 from . import dataset_api, shots
+from .authentication import analyze_authentication
+from .recommendations import get_storage_recommendations, get_grading_service_recommendations, get_ceiling_explanation
+from .batch_analysis import analyze_batch_trends, compare_card_to_batch
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_BATCH_CARDS = 100
@@ -270,6 +273,69 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         return Response(pdf, media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="gradeforge_{aid}.pdf"'})
 
+
+    @app.get("/api/history/{aid}/authentication")
+    def authentication(aid: str):
+        """Get authentication analysis for a card."""
+        rec = store.get(aid)
+        if rec is None:
+            raise HTTPException(404, "Unknown analysis id")
+
+        front_data = store.image_path(aid, "front")
+        back_data = store.image_path(aid, "back")
+
+        import cv2
+        front_img = cv2.imread(str(front_data)) if front_data else None
+        back_img = cv2.imread(str(back_data)) if back_data else None
+
+        auth_result = analyze_authentication(front_img, back_img)
+        return auth_result
+
+    @app.get("/api/history/{aid}/recommendations")
+    def recommendations(aid: str):
+        """Get storage and grading recommendations for a card."""
+        rec = store.get(aid)
+        if rec is None:
+            raise HTTPException(404, "Unknown analysis id")
+
+        assessment = rec.get("result", {}).get("assessment", {})
+        card_data = {"front": rec.get("result", {}).get("front", {}),
+                    "back": rec.get("result", {}).get("back", {})}
+
+        storage_rec = get_storage_recommendations(assessment, card_data)
+        grading_rec = get_grading_service_recommendations(assessment, rec.get("label", ""))
+        ceiling_exp = get_ceiling_explanation(assessment, card_data)
+
+        return {
+            "storage": storage_rec,
+            "grading_service": grading_rec,
+            "ceiling_explanation": ceiling_exp
+        }
+
+    @app.get("/api/batch-trends")
+    def batch_trends():
+        """Get trends across all cards in history."""
+        history_items = store.history()
+        cards = [store.get(item["id"]) for item in history_items]
+        cards = [c for c in cards if c is not None]
+
+        trends = analyze_batch_trends([c.get("result", {}) for c in cards])
+        return trends
+
+    @app.get("/api/history/{aid}/compare-to-batch")
+    def compare_to_batch(aid: str):
+        """Compare this card's grades to batch trends."""
+        rec = store.get(aid)
+        if rec is None:
+            raise HTTPException(404, "Unknown analysis id")
+
+        history_items = store.history()
+        all_cards = [store.get(item["id"]) for item in history_items]
+        all_cards = [c for c in all_cards if c is not None]
+        batch_stats = analyze_batch_trends([c.get("result", {}) for c in all_cards])
+
+        comparison = compare_card_to_batch(rec.get("result", {}), batch_stats)
+        return comparison
     dataset_api.register(app, store)
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
