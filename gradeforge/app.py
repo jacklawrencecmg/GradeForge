@@ -26,30 +26,14 @@ from .advanced_ml import ensemble_grade_prediction, calculate_confidence_interva
 from .market_intelligence import (
     calculate_grading_roi, analyze_investment_potential,
     get_psa_benchmark, calculate_portfolio_metrics
-from .photo_validation import validate_photo
-    calculate_grading_roi, analyze_investment_potential,
-    get_psa_benchmark, calculate_portfolio_metrics
 )
-from .market_intelligence import (
-    calculate_grading_roi, analyze_investment_potential,
-    get_psa_benchmark, calculate_portfolio_metrics
 from .photo_validation import validate_photo
-    calculate_grading_roi, analyze_investment_potential,
-    get_psa_benchmark, calculate_portfolio_metrics
-)
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
-MAX_BATCH_CARDS = 100
 MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
+MAX_BATCH_CARDS = 100
+IMG_RE = re.compile(r"(?P<card>.+)_(?P<side>front|back)\..+", re.I)
 STATIC = Path(__file__).parent / "static"
-IMG_RE = re.compile(r"^(?P<card>.+?)_(?P<side>front|back)\.(jpg|jpeg|png|webp|bmp|tif|tiff)$", re.I)
-
-class Review(BaseModel):
-    action: str
-    reviewer: str = Field(default="", max_length=80)
-    note: str = Field(default="", max_length=1000)
-    evidence_keys: list[str] = Field(default_factory=list, max_length=20)
-    severity: str | None = None
 
 class ManualFinding(BaseModel):
     box: list[float] = Field(min_length=4, max_length=4)
@@ -57,6 +41,13 @@ class ManualFinding(BaseModel):
     severity: str = "minor"
     note: str = Field(max_length=1000)
     reviewer: str = Field(default="", max_length=80)
+
+class Review(BaseModel):
+    action: str
+    reviewer: str
+    note: str
+    evidence_keys: list[str] = Field(default_factory=list)
+    severity: str = "minor"
 
 class Outcome(BaseModel):
     psa_grade: int = Field(ge=1, le=10)
