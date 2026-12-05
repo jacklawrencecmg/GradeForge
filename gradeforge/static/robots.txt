@@ -1,0 +1,26 @@
+# GradeForge SEO Robot Rules
+# Last updated: 2024-12-04
+
+# Allow all crawlers for public pages
+User-agent: *
+Allow: /
+
+# Disallow admin and internal pages (if applicable)
+Disallow: /admin/
+Disallow: /api/admin/
+Disallow: /.env
+Disallow: /.git/
+
+# Specific rules for Googlebot
+User-agent: Googlebot
+Allow: /
+
+# Specific rules for Bingbot
+User-agent: Bingbot
+Allow: /
+
+# Sitemap reference
+Sitemap: https://gradeforge.fly.dev/sitemap.xml
+
+# Crawl-delay (optional - in seconds)
+Crawl-delay: 1
