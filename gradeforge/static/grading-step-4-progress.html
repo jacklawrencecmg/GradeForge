@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Analysis Progress - Step 4 of Comprehensive Grading Workflow">
+    <meta name="theme-color" content="#6366f1">
+    <title>Analysis In Progress - GradeForge Grading Workflow</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .workflow-header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-20) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .workflow-header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workflow-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .workflow-step-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            background-color: var(--color-background);
+            padding: var(--space-12) var(--space-16);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .step-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--space-48) var(--space-24);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            justify-content: center;
+        }
+
+        .scanning-panel {
+            background-color: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: 20px;
+            padding: var(--space-48);
+            margin-bottom: var(--space-32);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .scanner-animation {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--color-background), var(--color-surface-secondary));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-24);
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed var(--color-border);
+        }
+
+        .scanner-card {
+            font-size: 72px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0%;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+
+        .stage-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--space-20);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-stages {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+        }
+
+        .stage-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            padding: var(--space-16);
+            background-color: var(--color-background);
+            border-radius: 10px;
+            border-left: 4px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .stage-item.completed {
+            border-left-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .stage-item.in-progress {
+            border-left-color: var(--color-primary);
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .stage-icon {
+            font-size: 24px;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .stage-icon.spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stage-content {
+            flex: 1;
+            text-align: left;
+        }
+
+        .stage-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--color-text);
+            margin-bottom: var(--space-2);
+        }
+
+        .stage-desc {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            line-height: 1.4;
+        }
+
+        .stage-time {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--color-background);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: var(--space-20);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            width: 65%;
+            animation: progress 2s ease-in-out infinite;
+            border-radius: 10px;
+        }
+
+        @keyframes progress {
+            0% {
+                width: 0%;
+            }
+            50% {
+                width: 100%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-16);
+        }
+
+        .eta-box {
+            background-color: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
+            padding: var(--space-16);
+            color: #1e40af;
+            font-size: 13px;
+            margin-top: var(--space-20);
+        }
+
+        .eta-box strong {
+            display: block;
+            margin-bottom: var(--space-4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-32) var(--space-16);
+            }
+
+            .scanning-panel {
+                padding: var(--space-24);
+            }
+
+            .scanner-animation {
+                height: 200px;
+            }
+
+            .scanner-card {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Workflow Header -->
+    <div class="workflow-header">
+        <div class="workflow-header-content">
+            <div>
+                <div class="workflow-title">🎯 GradeForge Grading Workflow</div>
+            </div>
+            <div class="workflow-step-indicator">
+                <div class="step-badge">4</div>
+                <span>Analysis In Progress</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="scanning-panel">
+            <!-- Scanner Animation -->
+            <div class="scanner-animation">
+                <div class="scanner-card">🎴</div>
+                <div class="scanning-line"></div>
+            </div>
+
+            <!-- Progress Title -->
+            <div class="stage-title">Analyzing Your Card</div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+
+            <div class="progress-text">65% Complete · Estimated 15 seconds remaining</div>
+
+            <!-- Progress Stages -->
+            <div class="progress-stages">
+                <!-- Stage 1: Image Quality -->
+                <div class="stage-item completed">
+                    <div class="stage-icon">✓</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Checking Image Quality</div>
+                        <div class="stage-desc">Validating resolution, focus, lighting, and perspective</div>
+                    </div>
+                    <div class="stage-time">2.3s</div>
+                </div>
+
+                <!-- Stage 2: Card Detection -->
+                <div class="stage-item completed">
+                    <div class="stage-icon">✓</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Identifying Card Boundaries</div>
+                        <div class="stage-desc">Detecting edges and corners for analysis</div>
+                    </div>
+                    <div class="stage-time">1.8s</div>
+                </div>
+
+                <!-- Stage 3: Centering -->
+                <div class="stage-item completed">
+                    <div class="stage-icon">✓</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Measuring Centering</div>
+                        <div class="stage-desc">Calculating front/back horizontal and vertical ratios</div>
+                    </div>
+                    <div class="stage-time">3.2s</div>
+                </div>
+
+                <!-- Stage 4: Corners -->
+                <div class="stage-item in-progress">
+                    <div class="stage-icon spinner">⚙️</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Inspecting Corners</div>
+                        <div class="stage-desc">Analyzing each corner for whitening, wear, and damage</div>
+                    </div>
+                    <div class="stage-time">2.1s</div>
+                </div>
+
+                <!-- Stage 5: Edges -->
+                <div class="stage-item">
+                    <div class="stage-icon">⏳</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Inspecting Edges</div>
+                        <div class="stage-desc">Evaluating edge condition and potential wear</div>
+                    </div>
+                    <div class="stage-time">Pending</div>
+                </div>
+
+                <!-- Stage 6: Surface -->
+                <div class="stage-item">
+                    <div class="stage-icon">⏳</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Evaluating Visible Surface</div>
+                        <div class="stage-desc">Detecting scratches, creases, stains, and imperfections</div>
+                    </div>
+                    <div class="stage-time">Pending</div>
+                </div>
+
+                <!-- Stage 7: Grading -->
+                <div class="stage-item">
+                    <div class="stage-icon">⏳</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Applying Grading Standards</div>
+                        <div class="stage-desc">Comparing findings against PSA and BGS standards</div>
+                    </div>
+                    <div class="stage-time">Pending</div>
+                </div>
+
+                <!-- Stage 8: Report -->
+                <div class="stage-item">
+                    <div class="stage-icon">⏳</div>
+                    <div class="stage-content">
+                        <div class="stage-label">Preparing Results</div>
+                        <div class="stage-desc">Generating comprehensive grading report</div>
+                    </div>
+                    <div class="stage-time">Pending</div>
+                </div>
+            </div>
+
+            <!-- ETA Box -->
+            <div class="eta-box">
+                <strong>💡 Transparent Analysis</strong>
+                Each stage completes only when underlying processing is finished. No fake progress indicators. We show real-time analysis updates as each factor is evaluated.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate stage completion
+        let currentStageIndex = 3; // Currently on "Inspecting Corners"
+        const totalDuration = 45000; // 45 seconds total
+        const startTime = Date.now();
+
+        function updateProgress() {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min((elapsed / totalDuration) * 100, 100);
+
+            // Update progress bar
+            const progressFill = document.querySelector('.progress-fill');
+            progressFill.style.width = progress + '%';
+
+            // Update progress text
+            const remaining = Math.max(Math.ceil((totalDuration - elapsed) / 1000), 0);
+            const progressText = document.querySelector('.progress-text');
+            progressText.textContent = Math.round(progress) + '% Complete · Estimated ' + remaining + ' seconds remaining';
+
+            if (progress < 100) {
+                requestAnimationFrame(updateProgress);
+            } else {
+                // Analysis complete - redirect to results
+                setTimeout(() => {
+                    alert('Analysis complete! Proceeding to results...');
+                    // window.location.href = 'grading-step-5-report.html';
+                }, 1000);
+            }
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>

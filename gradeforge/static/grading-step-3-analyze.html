@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Card Analysis - Step 3 of Comprehensive Grading Workflow">
+    <meta name="theme-color" content="#6366f1">
+    <title>Card Analysis - GradeForge Grading Workflow</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .workflow-header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-20) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .workflow-header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workflow-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .workflow-step-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            background-color: var(--color-background);
+            padding: var(--space-12) var(--space-16);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .step-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-32) var(--space-24);
+        }
+
+        h1 {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-16);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: var(--font-size-lg);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-32);
+            line-height: 1.6;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .analysis-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .analysis-card:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.15);
+        }
+
+        .analysis-header {
+            padding: var(--space-20);
+            background: linear-gradient(135deg, var(--color-background), var(--color-surface-secondary));
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .analysis-icon {
+            font-size: 32px;
+        }
+
+        .analysis-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--color-text);
+        }
+
+        .analysis-subtitle {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: var(--space-2);
+        }
+
+        .analysis-content {
+            padding: var(--space-20);
+        }
+
+        .measurement-group {
+            margin-bottom: var(--space-16);
+            padding-bottom: var(--space-16);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .measurement-group:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .measurement-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .measurement-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-8);
+        }
+
+        .measurement-detail {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            line-height: 1.4;
+        }
+
+        .defect-list {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: var(--space-12);
+            margin-top: var(--space-8);
+        }
+
+        .defect-item {
+            display: flex;
+            gap: var(--space-8);
+            padding: var(--space-6) 0;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .defect-item:last-child {
+            border-bottom: none;
+        }
+
+        .defect-icon {
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .defect-detected {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .defect-suspected {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .cornerbutton-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-8);
+            margin-top: var(--space-12);
+        }
+
+        .corner-btn {
+            padding: var(--space-10) var(--space-8);
+            border: 1px solid var(--color-border);
+            background-color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .corner-btn:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .edge-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-8);
+            margin-top: var(--space-12);
+        }
+
+        .edge-btn {
+            padding: var(--space-10) var(--space-6);
+            border: 1px solid var(--color-border);
+            background-color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .edge-btn:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .assessment-panel {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+            grid-column: 1 / -1;
+        }
+
+        .assessment-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+            padding-bottom: var(--space-12);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .assessment-info {
+            background-color: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
+            padding: var(--space-16);
+            color: #1e40af;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: var(--space-16);
+        }
+
+        .assessment-info strong {
+            display: block;
+            margin-bottom: var(--space-8);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-12);
+            margin-top: var(--space-24);
+        }
+
+        .btn {
+            padding: var(--space-12) var(--space-20);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        @media (max-width: 1024px) {
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cornerbutton-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .edge-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-20) var(--space-16);
+            }
+
+            h1 {
+                font-size: var(--font-size-2xl);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .edge-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Workflow Header -->
+    <div class="workflow-header">
+        <div class="workflow-header-content">
+            <div>
+                <div class="workflow-title">🎯 GradeForge Grading Workflow</div>
+            </div>
+            <div class="workflow-step-indicator">
+                <div class="step-badge">3</div>
+                <span>Card Analysis</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1>Step 3: Analyze the Card</h1>
+        <p class="subtitle">
+            Our AI analyzes your card images across four major condition categories. Review and confirm the AI assessments.
+        </p>
+
+        <!-- Centering Analysis -->
+        <div class="analysis-grid">
+            <div class="analysis-card">
+                <div class="analysis-header">
+                    <div class="analysis-icon">📍</div>
+                    <div>
+                        <div class="analysis-title">Centering Analysis</div>
+                        <div class="analysis-subtitle">Front & Back measurements</div>
+                    </div>
+                </div>
+                <div class="analysis-content">
+                    <div class="measurement-group">
+                        <div class="measurement-label">Front Horizontal</div>
+                        <div class="measurement-value">60/40</div>
+                        <div class="measurement-detail">Left 60% | Right 40% - Slightly off-center</div>
+                    </div>
+
+                    <div class="measurement-group">
+                        <div class="measurement-label">Front Vertical</div>
+                        <div class="measurement-value">62/38</div>
+                        <div class="measurement-detail">Top 62% | Bottom 38% - Slightly off-center</div>
+                    </div>
+
+                    <div class="measurement-group">
+                        <div class="measurement-label">Back Horizontal</div>
+                        <div class="measurement-value">58/42</div>
+                        <div class="measurement-detail">Left 58% | Right 42% - Slightly off-center</div>
+                    </div>
+
+                    <div class="measurement-group">
+                        <div class="measurement-label">Back Vertical</div>
+                        <div class="measurement-value">60/40</div>
+                        <div class="measurement-detail">Top 60% | Bottom 40% - Slightly off-center</div>
+                    </div>
+
+                    <div class="measurement-group" style="border-bottom: none;">
+                        <div class="measurement-label">Assessment</div>
+                        <div class="measurement-detail">Card centering is consistent between front and back. Some off-center bias present but within acceptable PSA 8 range.</div>
+                        <div class="defect-list">
+                            <div class="defect-item" style="border-bottom: none;">
+                                <span class="defect-icon">ℹ️</span>
+                                <span>Print rotation: Minimal (less than 1°)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Corners Analysis -->
+            <div class="analysis-card">
+                <div class="analysis-header">
+                    <div class="analysis-icon">🔲</div>
+                    <div>
+                        <div class="analysis-title">Corners Analysis</div>
+                        <div class="analysis-subtitle">Individual corner evaluation</div>
+                    </div>
+                </div>
+                <div class="analysis-content">
+                    <div class="measurement-label" style="margin-bottom: 12px;">Corner Condition</div>
+                    <div class="cornerbutton-group">
+                        <button class="corner-btn">↖ Top-Left: Sharp</button>
+                        <button class="corner-btn">↗ Top-Right: Sharp</button>
+                        <button class="corner-btn">↙ Bot-Left: Slight</button>
+                        <button class="corner-btn">↘ Bot-Right: Slight</button>
+                    </div>
+
+                    <div class="measurement-group" style="margin-top: 16px;">
+                        <div class="measurement-label">Detected Defects</div>
+                        <div class="defect-list">
+                            <div class="defect-item">
+                                <span class="defect-icon defect-detected">✓</span>
+                                <span class="defect-detected">Slight whitening on bottom-left corner</span>
+                            </div>
+                            <div class="defect-item">
+                                <span class="defect-icon defect-detected">✓</span>
+                                <span class="defect-detected">Slight whitening on bottom-right corner</span>
+                            </div>
+                            <div class="defect-item" style="border-bottom: none;">
+                                <span class="defect-icon defect-suspected">?</span>
+                                <span class="defect-suspected">Possible soft top-right corner</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edges Analysis -->
+            <div class="analysis-card">
+                <div class="analysis-header">
+                    <div class="analysis-icon">🎞️</div>
+                    <div>
+                        <div class="analysis-title">Edges Analysis</div>
+                        <div class="analysis-subtitle">Individual edge evaluation</div>
+                    </div>
+                </div>
+                <div class="analysis-content">
+                    <div class="measurement-label" style="margin-bottom: 12px;">Edge Condition</div>
+                    <div class="edge-buttons">
+                        <button class="edge-btn">Top: Clean</button>
+                        <button class="edge-btn">Bottom: Clean</button>
+                        <button class="edge-btn">Left: Slight</button>
+                        <button class="edge-btn">Right: Slight</button>
+                    </div>
+
+                    <div class="measurement-group" style="margin-top: 16px;">
+                        <div class="measurement-label">Detected Defects</div>
+                        <div class="defect-list">
+                            <div class="defect-item">
+                                <span class="defect-icon defect-detected">✓</span>
+                                <span class="defect-detected">Minor edge whitening on left edge</span>
+                            </div>
+                            <div class="defect-item">
+                                <span class="defect-icon defect-detected">✓</span>
+                                <span class="defect-detected">Slight edge wear on right edge</span>
+                            </div>
+                            <div class="defect-item" style="border-bottom: none;">
+                                <span class="defect-icon">ℹ️</span>
+                                <span>No chipping or severe damage detected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Surface Analysis -->
+            <div class="analysis-card">
+                <div class="analysis-header">
+                    <div class="analysis-icon">✨</div>
+                    <div>
+                        <div class="analysis-title">Surface Analysis</div>
+                        <div class="analysis-subtitle">Scratches, stains, impressions</div>
+                    </div>
+                </div>
+                <div class="analysis-content">
+                    <div class="measurement-group">
+                        <div class="measurement-label">Surface Defects</div>
+                        <div class="defect-list">
+                            <div class="defect-item">
+                                <span class="defect-icon defect-detected">✓</span>
+                                <span class="defect-detected">1-2 minor scratches on card surface</span>
+                            </div>
+                            <div class="defect-item">
+                                <span class="defect-icon defect-suspected">?</span>
+                                <span class="defect-suspected">Possible light surface wear (lighting dependent)</span>
+                            </div>
+                            <div class="defect-item">
+                                <span class="defect-icon">ℹ️</span>
+                                <span>No major creases or stains detected</span>
+                            </div>
+                            <div class="defect-item" style="border-bottom: none;">
+                                <span class="defect-icon">ℹ️</span>
+                                <span>Foil/ink: Intact, no peeling or damage</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="measurement-group" style="border-bottom: none;">
+                        <div class="measurement-label">Print Quality</div>
+                        <div class="measurement-detail">Print lines: None detected | Printing defects: None detected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Panel -->
+            <div class="assessment-panel">
+                <div class="assessment-title">📊 Analysis Summary</div>
+                <div class="assessment-info">
+                    <strong>Analysis Method:</strong>
+                    This assessment uses computer vision and AI models to detect defects. Detected defects are findings verified by multiple algorithms. Suspected defects require manual confirmation or additional images for verification. Unassessable areas are regions where lighting or image quality prevented reliable analysis.
+                </div>
+                <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 0;">
+                    <strong>Key Finding:</strong> This card shows overall consistent condition with slight off-centering and minor wear on bottom corners and left edge. Surface remains clean with minimal scratching. These findings are consistent with PSA 8 (Near Mint-Mint) grade range.
+                </p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-secondary">← Back to Capture</button>
+            <button class="btn btn-primary">Next: Scanning & Analysis →</button>
+        </div>
+    </div>
+
+    <script>
+        // Interactive buttons
+        document.querySelectorAll('.corner-btn, .edge-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.borderColor = '#6366f1';
+                this.style.backgroundColor = 'rgba(99, 102, 241, 0.1)';
+            });
+        });
+    </script>
+</body>
+</html>
