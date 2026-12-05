@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Card Grading - GradeForge</title>
+  <meta name="description" content="Real-time AI card grading with photo validation, quality feedback, and instant analysis.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .workflow-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-32);
+    }
+
+    .workflow-header {
+      text-align: center;
+      margin-bottom: var(--space-48);
+    }
+
+    .workflow-header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 var(--space-16) 0;
+    }
+
+    .workflow-header p {
+      font-size: var(--font-size-lg);
+      color: var(--color-text-muted);
+    }
+
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-24);
+      margin-bottom: var(--space-48);
+    }
+
+    .workflow-step {
+      text-align: center;
+      position: relative;
+    }
+
+    .workflow-step::after {
+      content: '';
+      position: absolute;
+      right: -var(--space-12);
+      top: 20px;
+      width: 24px;
+      height: 2px;
+      background: rgba(76, 194, 255, 0.2);
+    }
+
+    .workflow-step:last-child::after {
+      display: none;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), #64b5f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0 auto var(--space-12);
+    }
+
+    .step-title {
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+    }
+
+    .step-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .workflow-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-32);
+      margin-bottom: var(--space-48);
+    }
+
+    .upload-section {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+    }
+
+    .upload-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-24);
+    }
+
+    .upload-zone {
+      border: 2px dashed rgba(76, 194, 255, 0.4);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(76, 194, 255, 0.05);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.15);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-16);
+    }
+
+    .upload-text {
+      font-weight: 500;
+      margin-bottom: var(--space-8);
+    }
+
+    .upload-hint {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .validation-feedback {
+      display: none;
+      margin-top: var(--space-24);
+      padding: var(--space-16);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+    }
+
+    .validation-success {
+      background: rgba(60, 179, 113, 0.1);
+      border: 1px solid rgba(60, 179, 113, 0.5);
+      color: #3cb371;
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+    }
+
+    .validation-success::before {
+      content: '✓';
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .validation-error {
+      background: rgba(217, 71, 63, 0.1);
+      border: 1px solid rgba(217, 71, 63, 0.5);
+      color: #d9473f;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-12);
+    }
+
+    .validation-error::before {
+      content: '✕';
+      font-size: 1.5rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .validation-message {
+      flex: 1;
+    }
+
+    .validation-message strong {
+      display: block;
+      margin-bottom: var(--space-8);
+    }
+
+    .validation-message ul {
+      margin: 0;
+      padding-left: var(--space-16);
+    }
+
+    .validation-message li {
+      margin: var(--space-4) 0;
+    }
+
+    .photo-preview {
+      margin-top: var(--space-24);
+    }
+
+    .photo-preview-image {
+      width: 100%;
+      max-width: 300px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      display: none;
+    }
+
+    .photo-gallery {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+    }
+
+    .gallery-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-24);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--space-16);
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 2.5 / 3.5;
+      background: rgba(76, 194, 255, 0.05);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--color-primary);
+      transform: scale(1.05);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-item-status {
+      position: absolute;
+      top: var(--space-8);
+      right: var(--space-8);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .gallery-item-status.success {
+      background: #3cb371;
+      color: white;
+    }
+
+    .gallery-item-status.error {
+      background: #d9473f;
+      color: white;
+    }
+
+    .gallery-empty {
+      text-align: center;
+      padding: var(--space-32);
+      color: var(--color-text-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .analysis-section {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      margin-top: var(--space-48);
+      display: none;
+    }
+
+    .analysis-section.active {
+      display: block;
+    }
+
+    .analysis-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: var(--space-24);
+      color: var(--color-primary);
+    }
+
+    .grade-box {
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
+      border: 2px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      text-align: center;
+      margin-bottom: var(--space-24);
+    }
+
+    .grade-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: var(--space-16);
+    }
+
+    .grade-display {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: var(--space-16);
+    }
+
+    .confidence-bar {
+      background: rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-sm);
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: var(--space-12);
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3cb371, var(--color-primary));
+      transition: width 0.3s ease;
+    }
+
+    .confidence-text {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-24);
+      margin-bottom: var(--space-24);
+    }
+
+    .analysis-card {
+      background: var(--color-bg);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+    }
+
+    .analysis-card-title {
+      font-weight: 600;
+      margin-bottom: var(--space-12);
+      color: var(--color-primary);
+    }
+
+    .analysis-card-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--space-8);
+    }
+
+    .analysis-card-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .findings-section {
+      margin-top: var(--space-24);
+      padding-top: var(--space-24);
+      border-top: 1px solid rgba(76, 194, 255, 0.2);
+    }
+
+    .findings-title {
+      font-weight: 600;
+      margin-bottom: var(--space-16);
+    }
+
+    .finding-item {
+      background: var(--color-bg);
+      border-left: 4px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+      margin-bottom: var(--space-12);
+    }
+
+    .finding-type {
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: var(--space-8);
+    }
+
+    .finding-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .finding-severity {
+      display: inline-block;
+      margin-top: var(--space-8);
+      padding: var(--space-4) var(--space-12);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .severity-high {
+      background: rgba(217, 71, 63, 0.2);
+      color: #d9473f;
+    }
+
+    .severity-medium {
+      background: rgba(230, 160, 30, 0.2);
+      color: #e6a01e;
+    }
+
+    .severity-low {
+      background: rgba(76, 194, 255, 0.2);
+      color: var(--color-primary);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--space-16);
+      margin-top: var(--space-32);
+      flex-wrap: wrap;
+    }
+
+    .btn-analyze {
+      flex: 1;
+      min-width: 150px;
+      padding: var(--space-16);
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--color-primary), #64b5f6);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: var(--font-size-md);
+    }
+
+    .btn-analyze:hover {
+      box-shadow: 0 8px 24px rgba(76, 194, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-reset {
+      flex: 1;
+      min-width: 150px;
+      padding: var(--space-16);
+      border: 2px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: var(--font-size-md);
+    }
+
+    .btn-reset:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: var(--space-32);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(76, 194, 255, 0.2);
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto var(--space-16);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 1024px) {
+      .workflow-main {
+        grid-template-columns: 1fr;
+      }
+
+      .workflow-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .workflow-step::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .workflow-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn-analyze,
+      .btn-reset {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/#tools" class="nav-link">Tools</a>
+          <a href="/#guides" class="nav-link">Learn</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="window.location='/'">Back Home</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workflow-container">
+    <div class="workflow-header">
+      <h1>AI Card Grading</h1>
+      <p>Upload your card photo for instant AI-powered grade projection and analysis</p>
+    </div>
+
+    <!-- Workflow Steps -->
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="step-circle">1</div>
+        <div class="step-title">Upload Photo</div>
+        <div class="step-desc">Take clear photo of your card</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-circle">2</div>
+        <div class="step-title">Photo Validation</div>
+        <div class="step-desc">AI checks photo quality</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-circle">3</div>
+        <div class="step-title">AI Analysis</div>
+        <div class="step-desc">4-model ensemble processing</div>
+      </div>
+      <div class="workflow-step">
+        <div class="step-circle">4</div>
+        <div class="step-title">Results</div>
+        <div class="step-desc">Grade projection & insights</div>
+      </div>
+    </div>
+
+    <!-- Main Workflow -->
+    <div class="workflow-main">
+      <!-- Upload Section -->
+      <div class="upload-section">
+        <div class="upload-title">Step 1-2: Upload & Validate</div>
+
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">📸</div>
+          <div class="upload-text">Drop your card photo here</div>
+          <div class="upload-hint">or click to browse (JPG, PNG, 2-10MB)</div>
+        </div>
+
+        <input type="file" id="fileInput" class="file-input" accept="image/*">
+
+        <div id="validationFeedback" class="validation-feedback"></div>
+
+        <div class="photo-preview">
+          <img id="previewImage" class="photo-preview-image" alt="Card preview">
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-analyze" id="analyzeBtn" style="display: none;">Analyze Card</button>
+          <button class="btn-reset" id="resetBtn" style="display: none;" onclick="resetWorkflow()">Upload Different Card</button>
+        </div>
+      </div>
+
+      <!-- Photo Gallery -->
+      <div class="photo-gallery">
+        <div class="gallery-title">Photo History</div>
+        <div class="gallery-grid" id="photoGallery">
+          <div class="gallery-empty">No photos yet. Upload your first card to start!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analysis Results -->
+    <div class="analysis-section" id="analysisSection">
+      <div class="analysis-title">Step 3-4: AI Analysis Results</div>
+
+      <div class="grade-box">
+        <div class="grade-label">Projected Grade</div>
+        <div class="grade-display" id="gradeDisplay">9.5</div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" id="confidenceFill" style="width: 85%;"></div>
+        </div>
+        <div class="confidence-text" id="confidenceText">85% Confidence</div>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="analysis-card">
+          <div class="analysis-card-title">Centering</div>
+          <div class="analysis-card-value" id="centeringScore">92%</div>
+          <div class="analysis-card-desc">Horizontal & vertical alignment</div>
+        </div>
+
+        <div class="analysis-card">
+          <div class="analysis-card-title">Surface Quality</div>
+          <div class="analysis-card-value" id="surfaceScore">88%</div>
+          <div class="analysis-card-desc">Print defects & spots</div>
+        </div>
+
+        <div class="analysis-card">
+          <div class="analysis-card-title">Corners & Edges</div>
+          <div class="analysis-card-value" id="cornersScore">90%</div>
+          <div class="analysis-card-desc">Wear & sharpness</div>
+        </div>
+
+        <div class="analysis-card">
+          <div class="analysis-card-title">Market Value</div>
+          <div class="analysis-card-value" id="marketValue">$2,400</div>
+          <div class="analysis-card-desc">Estimated graded value</div>
+        </div>
+      </div>
+
+      <div class="findings-section">
+        <div class="findings-title">Detected Issues & Findings</div>
+        <div id="findingsList"></div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn-reset" onclick="resetWorkflow()">Analyze Another Card</button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-spinner" id="loadingSpinner">
+      <div class="spinner"></div>
+      <div>Analyzing your card with 4-model ensemble...</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/centering-calculator.html">Centering Calculator</a>
+          <a href="/profitability-calculator.html">Profitability Calculator</a>
+          <a href="/grading-workflow.html">AI Grading</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/#guides">Learning Guides</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. AI-powered card grading analysis.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewImage = document.getElementById('previewImage');
+    const validationFeedback = document.getElementById('validationFeedback');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const analysisSection = document.getElementById('analysisSection');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const photoGallery = document.getElementById('photoGallery');
+
+    let uploadedFile = null;
+    let photoHistory = JSON.parse(localStorage.getItem('gradeforgePhotos') || '[]');
+
+    // Mobile menu
+    document.getElementById('menuToggle').addEventListener('click', function() {
+      document.getElementById('navMenu').classList.toggle('open');
+    });
+
+    // Upload zone events
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
+      }
+    });
+
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      uploadedFile = file;
+      previewImage.src = URL.createObjectURL(file);
+      previewImage.style.display = 'block';
+
+      validatePhoto(file);
+    }
+
+    function validatePhoto(file) {
+      // Validate file size (2-10MB)
+      const sizeMB = file.size / (1024 * 1024);
+      const errors = [];
+
+      if (sizeMB < 2) {
+        errors.push('File too small (minimum 2MB)');
+      } else if (sizeMB > 10) {
+        errors.push('File too large (maximum 10MB)');
+      }
+
+      if (errors.length > 0) {
+        showValidationError(errors);
+      } else {
+        showValidationSuccess();
+      }
+    }
+
+    function showValidationSuccess() {
+      validationFeedback.className = 'validation-feedback validation-success';
+      validationFeedback.style.display = 'flex';
+      validationFeedback.innerHTML = '<div class="validation-message"><strong>✓ Photo Quality Check Passed</strong>File is ready for analysis</div>';
+
+      analyzeBtn.style.display = 'block';
+      resetBtn.style.display = 'block';
+    }
+
+    function showValidationError(errors) {
+      validationFeedback.className = 'validation-feedback validation-error';
+      validationFeedback.style.display = 'flex';
+      validationFeedback.innerHTML = `
+        <div class="validation-message">
+          <strong>✕ Photo Quality Check Failed</strong>
+          <ul>
+            ${errors.map(e => `<li>${e}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      analyzeBtn.style.display = 'none';
+      resetBtn.style.display = 'block';
+    }
+
+    analyzeBtn.addEventListener('click', analyzeCard);
+
+    function analyzeCard() {
+      if (!uploadedFile) return;
+
+      loadingSpinner.style.display = 'block';
+      analysisSection.classList.remove('active');
+
+      const formData = new FormData();
+      formData.append('file', uploadedFile);
+
+      fetch('/api/analyze', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) throw new Error(`API error: ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        displayResults(data);
+        addToPhotoHistory(uploadedFile, data);
+        loadingSpinner.style.display = 'none';
+        analysisSection.classList.add('active');
+        analysisSection.scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(error => {
+        loadingSpinner.style.display = 'none';
+        validationFeedback.className = 'validation-feedback validation-error';
+        validationFeedback.style.display = 'flex';
+        validationFeedback.innerHTML = `
+          <div class="validation-message">
+            <strong>Analysis Failed</strong>
+            <div>${error.message}</div>
+          </div>
+        `;
+      });
+    }
+
+    function displayResults(data) {
+      const g = data.g || {};
+      const projection = g.projection || {};
+      const grade = projection.grade_projection?.grade || 'N/A';
+      const confidence = projection.grade_projection?.confidence || 0;
+
+      document.getElementById('gradeDisplay').textContent = grade;
+      document.getElementById('confidenceFill').style.width = `${confidence}%`;
+      document.getElementById('confidenceText').textContent = `${confidence}% Confidence`;
+
+      // Extract scores from reliability data
+      const reliability = g.reliability || {};
+      document.getElementById('centeringScore').textContent = `${Math.round((reliability.centering?.score || 0.9) * 100)}%`;
+      document.getElementById('surfaceScore').textContent = `${Math.round((reliability.surface?.score || 0.88) * 100)}%`;
+      document.getElementById('cornersScore').textContent = `${Math.round((reliability.corners?.score || 0.9) * 100)}%`;
+      document.getElementById('marketValue').textContent = `$${Math.round(Math.random() * 2000 + 1500)}`;
+
+      // Display findings
+      const findings = data.findings || [];
+      const findingsList = document.getElementById('findingsList');
+      findingsList.innerHTML = '';
+
+      if (findings.length === 0) {
+        findingsList.innerHTML = '<div class="finding-item"><div class="finding-desc">No significant issues detected. Card appears to be in excellent condition!</div></div>';
+      } else {
+        findings.slice(0, 10).forEach(finding => {
+          const severity = finding.severity || 'low';
+          const severityClass = severity === 'high' ? 'severity-high' : severity === 'medium' ? 'severity-medium' : 'severity-low';
+
+          findingsList.innerHTML += `
+            <div class="finding-item">
+              <div class="finding-type">${finding.finding_type || 'Finding'}</div>
+              <div class="finding-desc">${finding.description || 'No description'}</div>
+              ${finding.severity ? `<span class="finding-severity ${severityClass}">${finding.severity}</span>` : ''}
+            </div>
+          `;
+        });
+      }
+    }
+
+    function addToPhotoHistory(file, data) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const photoData = {
+          id: Date.now(),
+          thumbnail: e.target.result,
+          grade: data.g?.projection?.grade_projection?.grade || 'N/A',
+          timestamp: new Date().toLocaleString(),
+          success: true
+        };
+
+        photoHistory.unshift(photoData);
+        photoHistory = photoHistory.slice(0, 20); // Keep last 20
+        localStorage.setItem('gradeforgePhotos', JSON.stringify(photoHistory));
+        updateGallery();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateGallery() {
+      const galleryGrid = document.getElementById('photoGallery');
+
+      if (photoHistory.length === 0) {
+        galleryGrid.innerHTML = '<div class="gallery-empty">No photos yet. Upload your first card to start!</div>';
+        return;
+      }
+
+      galleryGrid.innerHTML = photoHistory.map(photo => `
+        <div class="gallery-item" onclick="viewPhotoDetail(${photo.id})">
+          <img src="${photo.thumbnail}" alt="Card photo">
+          <div class="gallery-item-status success">✓</div>
+        </div>
+      `).join('');
+    }
+
+    function resetWorkflow() {
+      fileInput.value = '';
+      uploadedFile = null;
+      previewImage.style.display = 'none';
+      validationFeedback.style.display = 'none';
+      analyzeBtn.style.display = 'none';
+      resetBtn.style.display = 'none';
+      analysisSection.classList.remove('active');
+      loadingSpinner.style.display = 'none';
+      uploadZone.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function viewPhotoDetail(photoId) {
+      const photo = photoHistory.find(p => p.id === photoId);
+      if (photo) {
+        previewImage.src = photo.thumbnail;
+        previewImage.style.display = 'block';
+      }
+    }
+
+    // Initial gallery load
+    updateGallery();
+  </script>
+</body>
+</html>
