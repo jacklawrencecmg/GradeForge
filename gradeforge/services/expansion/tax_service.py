@@ -58,17 +58,17 @@ class TaxService:
         """Initialize tax service."""
         pass
 
-    async def calculate_tax(self, amount: float, country: str, region: Optional[str] = None) -> float:
+    def calculate_tax(self, amount: float, country: str, region: Optional[str] = None) -> float:
         """Calculate tax for purchase."""
         tax_info = await self.get_tax_info(country, region)
         return amount * tax_info.rate
 
-    async def calculate_total(self, amount: float, country: str, region: Optional[str] = None) -> float:
+    def calculate_total(self, amount: float, country: str, region: Optional[str] = None) -> float:
         """Calculate total with tax."""
         tax = await self.calculate_tax(amount, country, region)
         return amount + tax
 
-    async def get_tax_info(self, country: str, region: Optional[str] = None) -> TaxInfo:
+    def get_tax_info(self, country: str, region: Optional[str] = None) -> TaxInfo:
         """Get tax info for region."""
         # EU VAT
         if country in self.VAT_RATES:
@@ -108,12 +108,12 @@ class TaxService:
             applicable_to=[]
         )
 
-    async def is_taxable(self, product_type: str, country: str) -> bool:
+    def is_taxable(self, product_type: str, country: str) -> bool:
         """Check if product is taxable in region."""
         tax_info = await self.get_tax_info(country)
         return tax_info.rate > 0 and product_type.lower() in tax_info.applicable_to
 
-    async def format_tax_breakdown(self, amount: float, country: str, region: Optional[str] = None) -> Dict:
+    def format_tax_breakdown(self, amount: float, country: str, region: Optional[str] = None) -> Dict:
         """Format tax breakdown."""
         tax_info = await self.get_tax_info(country, region)
         tax = amount * tax_info.rate
@@ -126,7 +126,7 @@ class TaxService:
             "tax_type": tax_info.type
         }
 
-    async def get_tax_rates_by_country(self) -> Dict[str, float]:
+    def get_tax_rates_by_country(self) -> Dict[str, float]:
         """Get tax rates by country (for display)."""
         rates = {}
 
@@ -141,7 +141,7 @@ class TaxService:
 
         return rates
 
-    async def get_invoice_tax_detail(self, line_items: list, country: str, region: Optional[str] = None) -> Dict:
+    def get_invoice_tax_detail(self, line_items: list, country: str, region: Optional[str] = None) -> Dict:
         """Calculate tax for invoice (detailed)."""
         tax_info = await self.get_tax_info(country, region)
         subtotal = sum(item.get("amount", 0) for item in line_items)
@@ -159,7 +159,7 @@ class TaxService:
             "region": region
         }
 
-    async def is_tax_exempt(self, buyer_type: str, country: str) -> bool:
+    def is_tax_exempt(self, buyer_type: str, country: str) -> bool:
         """Check tax exemption (B2B, etc.)."""
         # B2B buyers in EU may have VAT exemption with VAT ID
         if buyer_type == "business" and country in self.VAT_RATES:

@@ -81,7 +81,7 @@ class GeoService:
         """Initialize geo service."""
         pass
 
-    async def get_location_from_ip(self, ip_address: str) -> GeoLocation:
+    def get_location_from_ip(self, ip_address: str) -> GeoLocation:
         """Get geolocation from IP address."""
         # In production, this would call MaxMind GeoIP2 API
         # For now, return mock data based on IP patterns
@@ -115,7 +115,7 @@ class GeoService:
             is_proxy=False
         )
 
-    async def get_region_config(self, country_code: str) -> Dict:
+    def get_region_config(self, country_code: str) -> Dict:
         """Get region configuration by country code."""
         return {
             "country_code": country_code,
@@ -128,7 +128,7 @@ class GeoService:
             "data_center": self._get_regional_data_center(country_code),
         }
 
-    async def detect_vpn_proxy(self, ip_address: str) -> Dict[str, bool]:
+    def detect_vpn_proxy(self, ip_address: str) -> Dict[str, bool]:
         """Detect VPN/Proxy usage."""
         location = await self.get_location_from_ip(ip_address)
         return {
@@ -136,7 +136,7 @@ class GeoService:
             "is_proxy": location.is_proxy,
         }
 
-    async def get_nearest_endpoint(self, ip_address: str) -> str:
+    def get_nearest_endpoint(self, ip_address: str) -> str:
         """Get nearest regional endpoint."""
         location = await self.get_location_from_ip(ip_address)
         return self._get_regional_data_center(location.country_code)
@@ -145,25 +145,25 @@ class GeoService:
         """Map country to regional data center."""
         return self.REGION_MAP.get(country_code, "us-central1")
 
-    async def get_regional_dns(self, ip_address: str) -> str:
+    def get_regional_dns(self, ip_address: str) -> str:
         """Get regional DNS name."""
         endpoint = await self.get_nearest_endpoint(ip_address)
         return f"{endpoint}.gradeforge.com"
 
-    async def is_in_region(self, ip_address: str, country_code: str) -> bool:
+    def is_in_region(self, ip_address: str, country_code: str) -> bool:
         """Check if IP is in region."""
         location = await self.get_location_from_ip(ip_address)
         return location.country_code == country_code
 
-    async def get_timezone(self, ip_address: str) -> str:
+    def get_timezone(self, ip_address: str) -> str:
         """Get timezone for location."""
         location = await self.get_location_from_ip(ip_address)
         return location.timezone
 
-    async def get_supported_regions(self) -> List[Dict]:
+    def get_supported_regions(self) -> List[Dict]:
         """Get supported regions."""
         return self.SUPPORTED_REGIONS
 
-    async def close(self) -> None:
+    def close(self) -> None:
         """Close connection."""
         pass

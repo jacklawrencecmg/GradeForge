@@ -97,7 +97,7 @@ class I18nService:
         """Initialize i18n service."""
         pass
 
-    async def get_translation(self, language: str, key: str) -> str:
+    def get_translation(self, language: str, key: str) -> str:
         """Get a single translation."""
         if language not in self.TRANSLATIONS:
             language = "en"  # Fallback to English

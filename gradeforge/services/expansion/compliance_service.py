@@ -157,7 +157,7 @@ class ComplianceService:
         """Initialize compliance service."""
         pass
 
-    async def get_compliance_requirements(self, country_code: str) -> ComplianceRequirements:
+    def get_compliance_requirements(self, country_code: str) -> ComplianceRequirements:
         """Get compliance requirements for country."""
         req = self.REQUIREMENTS.get(country_code)
         if not req:
@@ -186,7 +186,7 @@ class ComplianceService:
             minimum_age=req["minimum_age"]
         )
 
-    async def record_consent(self, consent: ConsentRecord) -> None:
+    def record_consent(self, consent: ConsentRecord) -> None:
         """Record user consent."""
         if consent.user_id not in self._consent_records:
             self._consent_records[consent.user_id] = []
@@ -201,7 +201,7 @@ class ComplianceService:
 
         logger.info(f"Recorded consent: {consent.user_id} ({consent.consent_type})")
 
-    async def has_consent(self, user_id: str, consent_type: str, country: str) -> bool:
+    def has_consent(self, user_id: str, consent_type: str, country: str) -> bool:
         """Check if user has given consent."""
         requirements = await self.get_compliance_requirements(country)
 
@@ -222,7 +222,7 @@ class ComplianceService:
         consent_records.sort(key=lambda r: r["timestamp"], reverse=True)
         return consent_records[0]["granted"]
 
-    async def delete_user_data(self, user_id: str) -> None:
+    def delete_user_data(self, user_id: str) -> None:
         """Delete user data (GDPR right to be forgotten)."""
         logger.info(f"Deleting user data for GDPR: {user_id}")
 
@@ -236,7 +236,7 @@ class ComplianceService:
 
         logger.info(f"User data deleted: {user_id}")
 
-    async def export_user_data(self, user_id: str) -> Dict:
+    def export_user_data(self, user_id: str) -> Dict:
         """Export user data (GDPR data portability)."""
         logger.info(f"Exporting user data for GDPR: {user_id}")
 
@@ -248,7 +248,7 @@ class ComplianceService:
             "data_format": "JSON"
         }
 
-    async def record_opt_out(self, user_id: str, country: str) -> None:
+    def record_opt_out(self, user_id: str, country: str) -> None:
         """Record user opt-out (CCPA)."""
         if user_id not in self._opt_outs:
             self._opt_outs[user_id] = []
@@ -261,25 +261,25 @@ class ComplianceService:
 
         logger.info(f"Recorded opt-out: {user_id} ({country})")
 
-    async def is_opted_out(self, user_id: str) -> bool:
+    def is_opted_out(self, user_id: str) -> bool:
         """Check if user opted out."""
         return user_id in self._opt_outs and len(self._opt_outs[user_id]) > 0
 
-    async def verify_age(self, age: int, country: str) -> bool:
+    def verify_age(self, age: int, country: str) -> bool:
         """Verify age meets country requirements."""
         requirements = await self.get_compliance_requirements(country)
         return age >= requirements.minimum_age
 
-    async def requires_data_localization(self, country: str) -> bool:
+    def requires_data_localization(self, country: str) -> bool:
         """Check if data localization is required."""
         requirements = await self.get_compliance_requirements(country)
         return requirements.data_localization_required
 
-    async def log_audit_trail(self, user_id: str, action: str, details: Dict) -> None:
+    def log_audit_trail(self, user_id: str, action: str, details: Dict) -> None:
         """Log compliance audit trail."""
         logger.info(f"Audit log: {user_id} - {action} - {details}")
 
-    async def get_compliance_report(self, country: str) -> Dict:
+    def get_compliance_report(self, country: str) -> Dict:
         """Get compliance status report."""
         requirements = await self.get_compliance_requirements(country)
 

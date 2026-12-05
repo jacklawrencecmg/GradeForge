@@ -84,7 +84,7 @@ class CurrencyService:
         amount_in_usd = amount / from_rate
         return amount_in_usd * to_rate
 
-    async def get_exchange_rate(self, from_currency: str, to_currency: str) -> float:
+    def get_exchange_rate(self, from_currency: str, to_currency: str) -> float:
         """Get exchange rate between two currencies."""
         if from_currency not in self.EXCHANGE_RATES:
             raise ValueError(f"Unsupported currency: {from_currency}")
