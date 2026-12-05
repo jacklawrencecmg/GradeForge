@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add/Edit Card - GradeForge</title>
+  <meta name="description" content="Add or edit a card in your GradeForge collection.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .editor-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-32) var(--space-16);
+    }
+
+    .editor-header {
+      margin-bottom: var(--space-32);
+    }
+
+    .editor-header h1 {
+      font-size: var(--text-5xl);
+      margin-bottom: var(--space-16);
+    }
+
+    .editor-form {
+      background: var(--color-white);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-32);
+    }
+
+    .form-section {
+      margin-bottom: var(--space-32);
+      padding-bottom: var(--space-32);
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .form-section:last-of-type {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .form-section h2 {
+      font-size: var(--text-2xl);
+      margin-bottom: var(--space-24);
+      color: var(--color-text-heading);
+    }
+
+    .form-group {
+      margin-bottom: var(--space-24);
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+      color: var(--color-text-heading);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .required::after {
+      content: ' *';
+      color: var(--color-error);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: var(--text-base);
+      transition: all var(--transition-fast);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(41, 154, 208, 0.1);
+    }
+
+    .form-group input::placeholder,
+    .form-group select::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .help-text {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: var(--space-8);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-24);
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-24);
+    }
+
+    .autocomplete-container {
+      position: relative;
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-md);
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+      z-index: 10;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .autocomplete-list.show {
+      display: block;
+    }
+
+    .autocomplete-item {
+      padding: var(--space-12) var(--space-16);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .autocomplete-item:hover {
+      background: var(--color-bg-secondary);
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .grade-selector {
+      display: flex;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    .grade-btn {
+      padding: var(--space-12) var(--space-20);
+      border: 2px solid var(--color-border-standard);
+      background: white;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .grade-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-secondary);
+    }
+
+    .grade-btn.active {
+      background: var(--gradient-brand);
+      color: white;
+      border-color: transparent;
+    }
+
+    .textarea-group {
+      position: relative;
+    }
+
+    .textarea-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .char-count {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      text-align: right;
+      margin-top: var(--space-8);
+    }
+
+    .image-upload {
+      border: 2px dashed var(--color-border-standard);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .image-upload:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-secondary);
+    }
+
+    .image-upload.has-image {
+      border-style: solid;
+      padding: var(--space-16);
+    }
+
+    .image-preview {
+      width: 100%;
+      max-width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-mint-light) 100%);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: var(--space-16);
+      flex-wrap: wrap;
+      margin-top: var(--space-32);
+      padding-top: var(--space-32);
+      border-top: 1px solid var(--color-border-standard);
+    }
+
+    .btn-save {
+      background: var(--color-primary);
+      color: white;
+      padding: var(--space-12) var(--space-32);
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: var(--text-base);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(41, 154, 208, 0.2);
+    }
+
+    .btn-cancel {
+      background: white;
+      color: var(--color-text-heading);
+      padding: var(--space-12) var(--space-32);
+      border: 2px solid var(--color-border-standard);
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: var(--text-base);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-secondary);
+    }
+
+    .info-panel {
+      background: rgba(41, 154, 208, 0.05);
+      border-left: 4px solid var(--color-primary);
+      padding: var(--space-16);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-24);
+    }
+
+    .info-panel p {
+      margin: 0;
+      color: var(--color-primary);
+      font-size: var(--text-sm);
+    }
+
+    @media (max-width: 768px) {
+      .editor-container {
+        padding: var(--space-16);
+      }
+
+      .editor-form {
+        padding: var(--space-20);
+      }
+
+      .form-row,
+      .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+
+      .btn-save,
+      .btn-cancel {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/collection.html" class="nav-link">My Collection</a>
+          <a href="/" class="nav-link">Home</a>
+        </nav>
+        <div class="header-actions">
+          <a href="/account.html" class="btn btn-secondary" style="text-decoration: none;">⚙️ Account</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="editor-container">
+      <div class="editor-header">
+        <h1 id="pageTitle">Add Card to Collection</h1>
+        <p style="color: var(--color-text-muted); font-size: var(--text-lg);">Enter card details to add it to your collection</p>
+      </div>
+
+      <form class="editor-form" onsubmit="saveCard(event)">
+        <!-- Card Information Section -->
+        <div class="form-section">
+          <h2>Card Information</h2>
+
+          <div class="form-group">
+            <label for="cardName" class="required">Card Name</label>
+            <div class="autocomplete-container">
+              <input type="text" id="cardName" placeholder="e.g., LeBron James" required autocomplete="off" oninput="showCardSuggestions()">
+              <div class="autocomplete-list" id="cardSuggestions">
+                <div class="autocomplete-item" onclick="selectCard('LeBron James 2003 Upper Deck')">LeBron James 2003 Upper Deck</div>
+                <div class="autocomplete-item" onclick="selectCard('LeBron James 2004 Topps')">LeBron James 2004 Topps</div>
+                <div class="autocomplete-item" onclick="selectCard('LeBron James 1st Edition')">LeBron James 1st Edition</div>
+              </div>
+            </div>
+            <div class="help-text">Start typing to search card database</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cardSet" class="required">Set / Year</label>
+              <input type="text" id="cardSet" placeholder="e.g., 2003 UD Rookie" required>
+            </div>
+            <div class="form-group">
+              <label for="cardNumber">Card Number</label>
+              <input type="text" id="cardNumber" placeholder="e.g., #1" >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cardType" class="required">Card Type</label>
+              <select id="cardType" required>
+                <option value="">Select type...</option>
+                <option value="baseball">Baseball</option>
+                <option value="football">Football</option>
+                <option value="basketball">Basketball</option>
+                <option value="hockey">Hockey</option>
+                <option value="pokemon">Pokémon</option>
+                <option value="mtg">Magic: The Gathering</option>
+                <option value="sports">Other Sports</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="playerName">Player / Character Name</label>
+              <input type="text" id="playerName" placeholder="e.g., LeBron James">
+            </div>
+          </div>
+        </div>
+
+        <!-- Condition Section -->
+        <div class="form-section">
+          <h2>Condition & Grading</h2>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gradingService">Grading Service</label>
+              <select id="gradingService">
+                <option value="psa">PSA (Professional Sports Authenticator)</option>
+                <option value="bgs">BGS (Beckett Grading Services)</option>
+                <option value="sgc">SGC (Sportscard Guaranty)</option>
+                <option value="cgc">CGC (Certified Guaranty Company)</option>
+                <option value="ungraded">Ungraded</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="grade">Grade (PSA Scale 0-10)</label>
+              <div class="grade-selector">
+                <button type="button" class="grade-btn" data-grade="10" onclick="selectGrade(10)">10</button>
+                <button type="button" class="grade-btn" data-grade="9" onclick="selectGrade(9)">9</button>
+                <button type="button" class="grade-btn" data-grade="8" onclick="selectGrade(8)">8</button>
+                <button type="button" class="grade-btn" data-grade="7" onclick="selectGrade(7)">7</button>
+                <button type="button" class="grade-btn" data-grade="6" onclick="selectGrade(6)">6</button>
+                <button type="button" class="grade-btn" data-grade="5" onclick="selectGrade(5)">5</button>
+              </div>
+              <input type="hidden" id="grade" value="">
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="centering">Centering (%)</label>
+              <input type="number" id="centering" placeholder="50-70" min="0" max="100" step="0.1">
+              <div class="help-text">e.g., 60 for 60/40 centering</div>
+            </div>
+            <div class="form-group">
+              <label for="corners">Corners</label>
+              <select id="corners">
+                <option value="">Sharp</option>
+                <option value="slight">Slight wear</option>
+                <option value="moderate">Moderate wear</option>
+                <option value="heavy">Heavy wear</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="surface">Surface</label>
+              <select id="surface">
+                <option value="">Pristine</option>
+                <option value="slight">Slight wear</option>
+                <option value="moderate">Moderate wear</option>
+                <option value="heavy">Heavy wear</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Value Section -->
+        <div class="form-section">
+          <h2>Value Information</h2>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="purchasePrice">Purchase Price (Optional)</label>
+              <input type="number" id="purchasePrice" placeholder="0.00" min="0" step="0.01">
+              <div class="help-text">Amount you paid for this card</div>
+            </div>
+            <div class="form-group">
+              <label for="purchaseDate">Purchase Date (Optional)</label>
+              <input type="date" id="purchaseDate">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="marketValue">Current Market Value (Optional)</label>
+              <input type="number" id="marketValue" placeholder="0.00" min="0" step="0.01">
+              <div class="help-text">Estimated current value</div>
+            </div>
+            <div class="form-group">
+              <label for="targetPrice">Target Sale Price (Optional)</label>
+              <input type="number" id="targetPrice" placeholder="0.00" min="0" step="0.01">
+              <div class="help-text">Price you want to sell for</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="form-section">
+          <h2>Additional Information</h2>
+
+          <div class="form-group">
+            <label for="storageLocation">Storage Location</label>
+            <input type="text" id="storageLocation" placeholder="e.g., Binder Page 5, Box 1">
+            <div class="help-text">Where you keep this card</div>
+          </div>
+
+          <div class="form-group">
+            <label for="tags">Tags (Optional)</label>
+            <input type="text" id="tags" placeholder="e.g., rookie, invest, mint">
+            <div class="help-text">Comma-separated tags for organization</div>
+          </div>
+
+          <div class="form-group textarea-group">
+            <label for="notes">Personal Notes (Optional)</label>
+            <textarea id="notes" placeholder="Any additional details about this card..."></textarea>
+            <div class="char-count"><span id="charCount">0</span>/500</div>
+          </div>
+
+          <div class="form-group">
+            <label for="insuranceValue">Insurance Value (Optional)</label>
+            <input type="number" id="insuranceValue" placeholder="0.00" min="0" step="0.01">
+            <div class="help-text">Value for insurance purposes</div>
+          </div>
+        </div>
+
+        <!-- Card Image Section -->
+        <div class="form-section">
+          <h2>Card Image</h2>
+
+          <div class="info-panel">
+            <p>📸 Upload a clear photo of your card (JPG, PNG, up to 10MB)</p>
+          </div>
+
+          <div class="form-group">
+            <div class="image-upload" onclick="document.getElementById('cardImage').click()">
+              <div id="imagePreviewArea">
+                <div style="font-size: 2rem; margin-bottom: var(--space-12);">📸</div>
+                <div style="font-weight: 600; margin-bottom: var(--space-4);">Click to upload card image</div>
+                <div style="color: var(--color-text-muted); font-size: var(--text-sm);">JPG, PNG up to 10MB</div>
+              </div>
+              <input type="file" id="cardImage" accept="image/*" style="display: none;" onchange="previewImage()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="submit" class="btn-save">💾 Save Card</button>
+          <button type="button" class="btn-cancel" onclick="goBack()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/collection.html">My Collection</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/guides.html">Guides</a>
+          <a href="/technology.html">Technology</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    menuToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+
+    // Check if editing existing card
+    const urlParams = new URLSearchParams(window.location.search);
+    const cardId = urlParams.get('id');
+
+    if (cardId) {
+      document.getElementById('pageTitle').textContent = 'Edit Card';
+      loadCardData(cardId);
+    }
+
+    // Load existing card data
+    function loadCardData(id) {
+      // Mock data - would come from API
+      document.getElementById('cardName').value = 'LeBron James 2003 Upper Deck';
+      document.getElementById('cardSet').value = '2003 UD Rookie';
+      document.getElementById('cardNumber').value = '#1';
+      document.getElementById('cardType').value = 'basketball';
+      document.getElementById('grade').value = '9.5';
+      document.getElementById('centering').value = '62';
+    }
+
+    // Autocomplete
+    function showCardSuggestions() {
+      const input = document.getElementById('cardName').value;
+      const suggestions = document.getElementById('cardSuggestions');
+      if (input.length > 0) {
+        suggestions.classList.add('show');
+      } else {
+        suggestions.classList.remove('show');
+      }
+    }
+
+    function selectCard(name) {
+      document.getElementById('cardName').value = name;
+      document.getElementById('cardSuggestions').classList.remove('show');
+    }
+
+    // Grade selection
+    function selectGrade(grade) {
+      document.querySelectorAll('.grade-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-grade="${grade}"]`).classList.add('active');
+      document.getElementById('grade').value = grade;
+    }
+
+    // Character count
+    document.getElementById('notes').addEventListener('input', (e) => {
+      document.getElementById('charCount').textContent = e.target.value.length;
+    });
+
+    // Image preview
+    function previewImage() {
+      const file = document.getElementById('cardImage').files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const previewArea = document.getElementById('imagePreviewArea');
+          previewArea.innerHTML = `<div class="image-preview"><img src="${e.target.result}" alt="Card preview"></div>`;
+          document.querySelector('.image-upload').classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // Save card
+    function saveCard(e) {
+      e.preventDefault();
+      alert('Card saved to collection!');
+      goBack();
+    }
+
+    function goBack() {
+      window.location.href = '/collection.html';
+    }
+  </script>
+</body>
+</html>

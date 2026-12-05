@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings - GradeForge</title>
+  <meta name="description" content="Manage your GradeForge account settings, security, and preferences.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .account-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-32) var(--space-16);
+    }
+
+    .account-header {
+      margin-bottom: var(--space-48);
+    }
+
+    .account-header h1 {
+      font-size: var(--text-5xl);
+      margin-bottom: var(--space-16);
+    }
+
+    .account-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: var(--space-32);
+    }
+
+    .account-sidebar {
+      position: sticky;
+      top: 100px;
+      height: fit-content;
+    }
+
+    .account-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .account-nav-link {
+      display: block;
+      padding: var(--space-4) var(--space-6);
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-size: var(--text-base);
+      color: var(--color-text-body);
+      transition: all var(--transition-fast);
+      font-weight: 500;
+    }
+
+    .account-nav-link:hover {
+      background: var(--color-bg-secondary);
+      color: var(--color-primary);
+    }
+
+    .account-nav-link.active {
+      background: var(--gradient-brand);
+      color: white;
+    }
+
+    .account-content {
+      display: none;
+    }
+
+    .account-content.active {
+      display: block;
+    }
+
+    .content-section {
+      background: var(--color-white);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-32);
+      margin-bottom: var(--space-24);
+    }
+
+    .content-section h2 {
+      font-size: var(--text-2xl);
+      margin-bottom: var(--space-24);
+      color: var(--color-text-heading);
+    }
+
+    .content-section h3 {
+      font-size: var(--text-lg);
+      margin: var(--space-24) 0 var(--space-12) 0;
+      color: var(--color-text-heading);
+    }
+
+    .form-group {
+      margin-bottom: var(--space-24);
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+      color: var(--color-text-heading);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: var(--text-base);
+      transition: all var(--transition-fast);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(41, 154, 208, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-24);
+    }
+
+    .help-text {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: var(--space-8);
+    }
+
+    .profile-header {
+      display: flex;
+      gap: var(--space-24);
+      align-items: flex-start;
+      margin-bottom: var(--space-32);
+      padding-bottom: var(--space-32);
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--gradient-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .profile-info h2 {
+      margin: 0 0 var(--space-8) 0;
+    }
+
+    .profile-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      margin-top: var(--space-16);
+    }
+
+    .profile-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-meta-label {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-4);
+    }
+
+    .profile-meta-value {
+      font-weight: 600;
+      color: var(--color-text-heading);
+    }
+
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      background: var(--color-border-standard);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    .switch.active {
+      background: var(--color-primary);
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: left var(--transition-fast);
+    }
+
+    .switch.active::after {
+      left: 24px;
+    }
+
+    .settings-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-16) 0;
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+
+    .settings-item-left h4 {
+      margin: 0 0 var(--space-4) 0;
+      font-size: var(--text-base);
+      font-weight: 600;
+    }
+
+    .settings-item-left p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-16);
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-12);
+    }
+
+    .session-info h4 {
+      margin: 0 0 var(--space-4) 0;
+      font-size: var(--text-base);
+      font-weight: 600;
+    }
+
+    .session-info p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .session-current {
+      display: inline-block;
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-success);
+      color: white;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-left: var(--space-8);
+    }
+
+    .danger-zone {
+      background: rgba(228, 87, 61, 0.05);
+      border: 1px solid rgba(228, 87, 61, 0.2);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-32);
+      margin-top: var(--space-48);
+    }
+
+    .danger-zone h2 {
+      color: var(--color-error);
+      margin-top: 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      margin-top: var(--space-24);
+    }
+
+    .btn-save {
+      background: var(--color-primary);
+      color: white;
+      padding: var(--space-12) var(--space-24);
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(41, 154, 208, 0.2);
+    }
+
+    .btn-danger {
+      background: var(--color-error);
+      color: white;
+      padding: var(--space-12) var(--space-24);
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+
+    .alert {
+      padding: var(--space-16);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-24);
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--color-success);
+      color: var(--color-success);
+    }
+
+    .alert.error {
+      background: rgba(228, 87, 61, 0.1);
+      border: 1px solid var(--color-error);
+      color: var(--color-error);
+    }
+
+    @media (max-width: 768px) {
+      .account-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .account-sidebar {
+        position: static;
+        display: flex;
+        gap: var(--space-8);
+        overflow-x: auto;
+        margin-bottom: var(--space-24);
+      }
+
+      .account-nav {
+        flex-direction: row;
+        gap: 0;
+      }
+
+      .account-nav-link {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .profile-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .content-section {
+        padding: var(--space-20);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/collection.html" class="nav-link">My Collection</a>
+          <a href="/" class="nav-link">Home</a>
+          <a href="#" class="nav-link">Help</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="account-container">
+      <div class="account-header">
+        <h1>Account Settings</h1>
+        <p style="color: var(--color-text-muted); font-size: var(--text-lg);">Manage your profile, security, and preferences</p>
+      </div>
+
+      <div class="account-layout">
+        <!-- Sidebar Navigation -->
+        <div class="account-sidebar">
+          <nav class="account-nav">
+            <button class="account-nav-link active" data-section="profile">👤 Profile</button>
+            <button class="account-nav-link" data-section="security">🔒 Security</button>
+            <button class="account-nav-link" data-section="billing">💳 Billing</button>
+            <button class="account-nav-link" data-section="sessions">📱 Sessions</button>
+            <button class="account-nav-link" data-section="privacy">🔐 Privacy</button>
+          </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="account-main">
+          <!-- Profile Section -->
+          <div class="account-content active" id="profile">
+            <div class="content-section">
+              <div class="profile-header">
+                <div class="profile-avatar" id="avatarDisplay">👤</div>
+                <div class="profile-info">
+                  <h2 id="userName">Loading...</h2>
+                  <p style="color: var(--color-text-muted); margin: 0;">Premium Member</p>
+                  <div class="profile-meta">
+                    <div class="profile-meta-item">
+                      <span class="profile-meta-label">Email</span>
+                      <span class="profile-meta-value" id="userEmail">-</span>
+                    </div>
+                    <div class="profile-meta-item">
+                      <span class="profile-meta-label">Member Since</span>
+                      <span class="profile-meta-value" id="memberDate">-</span>
+                    </div>
+                    <div class="profile-meta-item">
+                      <span class="profile-meta-label">Cards Analyzed</span>
+                      <span class="profile-meta-value" id="cardsAnalyzed">-</span>
+                    </div>
+                    <div class="profile-meta-item">
+                      <span class="profile-meta-label">Collection Value</span>
+                      <span class="profile-meta-value" id="collectionValue">-</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="profileAlert" class="alert"></div>
+
+              <form id="profileForm" onsubmit="saveProfile(event)">
+                <h3>Edit Profile</h3>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" placeholder="John" value="">
+                  </div>
+                  <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" placeholder="Doe" value="">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="phone">Phone Number (Optional)</label>
+                  <input type="tel" id="phone" placeholder="+1 (555) 000-0000" value="">
+                  <div class="help-text">Used for order notifications</div>
+                </div>
+
+                <h3>Preferences</h3>
+                <div class="form-group">
+                  <label for="theme">Display Theme</label>
+                  <select id="theme">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="auto">Auto (System)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="currency">Preferred Currency</label>
+                  <select id="currency">
+                    <option value="usd">USD ($)</option>
+                    <option value="eur">EUR (€)</option>
+                    <option value="gbp">GBP (£)</option>
+                  </select>
+                </div>
+
+                <div class="btn-group">
+                  <button type="submit" class="btn-save">💾 Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Security Section -->
+          <div class="account-content" id="security">
+            <div class="content-section">
+              <h2>Security Settings</h2>
+
+              <div id="securityAlert" class="alert"></div>
+
+              <div>
+                <h3>Change Password</h3>
+                <form id="passwordForm" onsubmit="changePassword(event)">
+                  <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password" required>
+                    <div class="help-text">Minimum 12 characters, include uppercase, lowercase, and numbers</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+                  </div>
+                  <div class="btn-group">
+                    <button type="submit" class="btn-save">🔑 Update Password</button>
+                  </div>
+                </form>
+              </div>
+
+              <div style="margin-top: var(--space-32); padding-top: var(--space-32); border-top: 1px solid var(--color-border-standard);">
+                <h3>Two-Factor Authentication</h3>
+                <div class="settings-item">
+                  <div class="settings-item-left">
+                    <h4>Enable 2FA</h4>
+                    <p>Protect your account with two-factor authentication</p>
+                  </div>
+                  <div class="toggle-switch">
+                    <div class="switch" id="twoFactorToggle" onclick="toggle2FA(this)"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top: var(--space-32); padding-top: var(--space-32); border-top: 1px solid var(--color-border-standard);">
+                <h3>Recovery Codes</h3>
+                <p style="color: var(--color-text-muted); margin-bottom: var(--space-16);">Download backup codes to recover your account if you lose access</p>
+                <button class="btn-save" onclick="downloadRecoveryCodes()">📥 Download Recovery Codes</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Billing Section -->
+          <div class="account-content" id="billing">
+            <div class="content-section">
+              <h2>Billing & Subscription</h2>
+
+              <div style="background: var(--color-bg-secondary); padding: var(--space-24); border-radius: var(--radius-lg); margin-bottom: var(--space-32);">
+                <h3 style="margin-top: 0;">Current Plan: Premium</h3>
+                <p style="color: var(--color-text-muted); margin: 0;">$9.99 / month</p>
+                <ul style="list-style: none; padding: 0; margin: var(--space-16) 0 0 0;">
+                  <li style="padding: var(--space-8) 0;">✅ Unlimited card analysis</li>
+                  <li style="padding: var(--space-8) 0;">✅ Batch processing (100 cards)</li>
+                  <li style="padding: var(--space-8) 0;">✅ Market insights</li>
+                  <li style="padding: var(--space-8) 0;">✅ Priority support</li>
+                </ul>
+              </div>
+
+              <h3>Payment Method</h3>
+              <div class="form-group">
+                <label>Card on File</label>
+                <div style="padding: var(--space-16); background: var(--color-bg-secondary); border-radius: var(--radius-md);">
+                  <p style="margin: 0; font-weight: 600;">Visa ending in 4242</p>
+                  <p style="margin: var(--space-8) 0 0 0; color: var(--color-text-muted); font-size: var(--text-sm);">Expires 12/2026</p>
+                </div>
+              </div>
+
+              <button class="btn-save" style="margin-top: var(--space-24);" onclick="updatePaymentMethod()">💳 Update Payment Method</button>
+
+              <h3 style="margin-top: var(--space-32);">Billing History</h3>
+              <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid var(--color-border-standard);">
+                      <th style="text-align: left; padding: var(--space-12) 0; font-weight: 600;">Date</th>
+                      <th style="text-align: left; padding: var(--space-12) 0; font-weight: 600;">Description</th>
+                      <th style="text-align: left; padding: var(--space-12) 0; font-weight: 600;">Amount</th>
+                      <th style="text-align: left; padding: var(--space-12) 0; font-weight: 600;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom: 1px solid var(--color-border-standard);">
+                      <td style="padding: var(--space-12) 0;">Dec 4, 2024</td>
+                      <td style="padding: var(--space-12) 0;">Premium Plan</td>
+                      <td style="padding: var(--space-12) 0;">$9.99</td>
+                      <td style="padding: var(--space-12) 0;"><a href="#" style="color: var(--color-primary); text-decoration: none;">📄</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sessions Section -->
+          <div class="account-content" id="sessions">
+            <div class="content-section">
+              <h2>Active Sessions</h2>
+              <p style="color: var(--color-text-muted);">Manage your active sessions across devices</p>
+
+              <div style="margin-top: var(--space-24);">
+                <div class="session-item">
+                  <div class="session-info">
+                    <h4>Chrome on Windows 11 <span class="session-current">Current</span></h4>
+                    <p>Last active: Just now</p>
+                  </div>
+                  <button class="btn-secondary" style="background: white; border: 1px solid var(--color-border-standard); color: var(--color-text-heading);">Sign Out</button>
+                </div>
+
+                <div class="session-item">
+                  <div class="session-info">
+                    <h4>Safari on macOS 14</h4>
+                    <p>Last active: 2 hours ago</p>
+                  </div>
+                  <button class="btn-secondary" style="background: white; border: 1px solid var(--color-border-standard); color: var(--color-text-heading);">Sign Out</button>
+                </div>
+
+                <div class="session-item">
+                  <div class="session-info">
+                    <h4>Chrome on iPhone 15</h4>
+                    <p>Last active: 1 day ago</p>
+                  </div>
+                  <button class="btn-secondary" style="background: white; border: 1px solid var(--color-border-standard); color: var(--color-text-heading);">Sign Out</button>
+                </div>
+              </div>
+
+              <div style="margin-top: var(--space-32); padding-top: var(--space-32); border-top: 1px solid var(--color-border-standard);">
+                <button class="btn-save" onclick="signOutAllDevices()" style="background: var(--color-warning);">🔓 Sign Out All Other Devices</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Privacy Section -->
+          <div class="account-content" id="privacy">
+            <div class="content-section">
+              <h2>Privacy & Data</h2>
+
+              <h3>Email Preferences</h3>
+              <ul class="settings-list">
+                <li class="settings-item">
+                  <div class="settings-item-left">
+                    <h4>Analysis Results</h4>
+                    <p>Email summaries when analysis completes</p>
+                  </div>
+                  <div class="toggle-switch">
+                    <div class="switch active" onclick="togglePreference(this)"></div>
+                  </div>
+                </li>
+                <li class="settings-item">
+                  <div class="settings-item-left">
+                    <h4>Market Updates</h4>
+                    <p>Weekly market trends for your collection</p>
+                  </div>
+                  <div class="toggle-switch">
+                    <div class="switch active" onclick="togglePreference(this)"></div>
+                  </div>
+                </li>
+                <li class="settings-item">
+                  <div class="settings-item-left">
+                    <h4>Product Updates</h4>
+                    <p>New features and announcements</p>
+                  </div>
+                  <div class="toggle-switch">
+                    <div class="switch" onclick="togglePreference(this)"></div>
+                  </div>
+                </li>
+                <li class="settings-item">
+                  <div class="settings-item-left">
+                    <h4>Promotional Offers</h4>
+                    <p>Special deals and discounts</p>
+                  </div>
+                  <div class="toggle-switch">
+                    <div class="switch" onclick="togglePreference(this)"></div>
+                  </div>
+                </li>
+              </ul>
+
+              <h3 style="margin-top: var(--space-32);">Data Privacy</h3>
+              <div class="info-panel">
+                <strong>How we protect your data:</strong>
+                <ul style="margin: var(--space-12) 0 0 0; padding-left: var(--space-24);">
+                  <li>All data encrypted in transit (HTTPS/TLS)</li>
+                  <li>Photos not permanently stored</li>
+                  <li>No personal data shared with third parties</li>
+                  <li>GDPR compliant</li>
+                </ul>
+              </div>
+
+              <div style="margin-top: var(--space-32); padding-top: var(--space-32); border-top: 1px solid var(--color-border-standard);">
+                <h3>Data Export & Download</h3>
+                <p style="color: var(--color-text-muted);">Download your collection data in JSON or CSV format</p>
+                <div style="display: flex; gap: var(--space-12); margin-top: var(--space-16);">
+                  <button class="btn-save" onclick="exportData('json')">📥 Export as JSON</button>
+                  <button class="btn-save" onclick="exportData('csv')">📊 Export as CSV</button>
+                </div>
+              </div>
+
+              <div class="danger-zone">
+                <h2>Danger Zone</h2>
+                <h3>Delete Account</h3>
+                <p style="color: var(--color-text-muted);">Permanently delete your account and all associated data. This action cannot be undone.</p>
+                <button class="btn-danger" onclick="deleteAccount()">🗑️ Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="#tools">Tools</a>
+          <a href="#categories">Card Types</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/guides.html">Learn</a>
+          <a href="/technology.html">Technology</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy</a>
+        </div>
+        <div class="footer-section">
+          <h4>Account</h4>
+          <a href="#">Settings</a>
+          <a href="#">Collection</a>
+          <a href="#" onclick="logout()">Logout</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navigation
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    menuToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+
+    // Section Navigation
+    document.querySelectorAll('.account-nav-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const section = e.target.dataset.section;
+
+        document.querySelectorAll('.account-nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelectorAll('.account-content').forEach(c => c.classList.remove('active'));
+
+        e.target.classList.add('active');
+        document.getElementById(section).classList.add('active');
+      });
+    });
+
+    // Load user data
+    function loadUserData() {
+      const user = {
+        name: 'John Doe',
+        email: 'john@example.com',
+        memberSince: 'January 2024',
+        cardsAnalyzed: '342',
+        collectionValue: '$12,450'
+      };
+
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('memberDate').textContent = user.memberSince;
+      document.getElementById('cardsAnalyzed').textContent = user.cardsAnalyzed;
+      document.getElementById('collectionValue').textContent = user.collectionValue;
+
+      const [first, last] = user.name.split(' ');
+      document.getElementById('firstName').value = first;
+      document.getElementById('lastName').value = last;
+    }
+
+    // Save profile
+    function saveProfile(e) {
+      e.preventDefault();
+      const alert = document.getElementById('profileAlert');
+      alert.textContent = '✅ Profile updated successfully!';
+      alert.className = 'alert show success';
+      setTimeout(() => alert.classList.remove('show'), 3000);
+    }
+
+    // Change password
+    function changePassword(e) {
+      e.preventDefault();
+      const new_pwd = document.getElementById('newPassword').value;
+      const confirm_pwd = document.getElementById('confirmPassword').value;
+      const alert = document.getElementById('securityAlert');
+
+      if (new_pwd !== confirm_pwd) {
+        alert.textContent = '❌ Passwords do not match';
+        alert.className = 'alert show error';
+        return;
+      }
+
+      alert.textContent = '✅ Password changed successfully!';
+      alert.className = 'alert show success';
+      document.getElementById('passwordForm').reset();
+      setTimeout(() => alert.classList.remove('show'), 3000);
+    }
+
+    // Toggle 2FA
+    function toggle2FA(element) {
+      element.classList.toggle('active');
+    }
+
+    // Toggle preferences
+    function togglePreference(element) {
+      element.classList.toggle('active');
+    }
+
+    // Download recovery codes
+    function downloadRecoveryCodes() {
+      alert('Recovery codes downloaded!');
+    }
+
+    // Update payment method
+    function updatePaymentMethod() {
+      alert('Redirect to payment method update');
+    }
+
+    // Sign out all devices
+    function signOutAllDevices() {
+      if (confirm('Sign out all other devices?')) {
+        alert('All other sessions ended');
+      }
+    }
+
+    // Export data
+    function exportData(format) {
+      alert(`Exporting collection as ${format.toUpperCase()}...`);
+    }
+
+    // Delete account
+    function deleteAccount() {
+      if (confirm('Are you sure? This cannot be undone.')) {
+        if (confirm('Type your email to confirm deletion')) {
+          alert('Account deleted');
+          logout();
+        }
+      }
+    }
+
+    // Logout
+    function logout() {
+      window.location.href = '/';
+    }
+
+    // Initialize
+    loadUserData();
+  </script>
+</body>
+</html>
