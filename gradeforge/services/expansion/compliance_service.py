@@ -203,7 +203,7 @@ class ComplianceService:
 
     def has_consent(self, user_id: str, consent_type: str, country: str) -> bool:
         """Check if user has given consent."""
-        requirements = await self.get_compliance_requirements(country)
+        requirements = self.get_compliance_requirements(country)
 
         if not requirements.consent_required:
             return True  # No consent required
@@ -267,12 +267,12 @@ class ComplianceService:
 
     def verify_age(self, age: int, country: str) -> bool:
         """Verify age meets country requirements."""
-        requirements = await self.get_compliance_requirements(country)
+        requirements = self.get_compliance_requirements(country)
         return age >= requirements.minimum_age
 
     def requires_data_localization(self, country: str) -> bool:
         """Check if data localization is required."""
-        requirements = await self.get_compliance_requirements(country)
+        requirements = self.get_compliance_requirements(country)
         return requirements.data_localization_required
 
     def log_audit_trail(self, user_id: str, action: str, details: Dict) -> None:
@@ -281,7 +281,7 @@ class ComplianceService:
 
     def get_compliance_report(self, country: str) -> Dict:
         """Get compliance status report."""
-        requirements = await self.get_compliance_requirements(country)
+        requirements = self.get_compliance_requirements(country)
 
         return {
             "country": country,

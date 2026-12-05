@@ -130,7 +130,7 @@ class GeoService:
 
     def detect_vpn_proxy(self, ip_address: str) -> Dict[str, bool]:
         """Detect VPN/Proxy usage."""
-        location = await self.get_location_from_ip(ip_address)
+        location = self.get_location_from_ip(ip_address)
         return {
             "is_vpn": location.is_vpn,
             "is_proxy": location.is_proxy,
@@ -138,7 +138,7 @@ class GeoService:
 
     def get_nearest_endpoint(self, ip_address: str) -> str:
         """Get nearest regional endpoint."""
-        location = await self.get_location_from_ip(ip_address)
+        location = self.get_location_from_ip(ip_address)
         return self._get_regional_data_center(location.country_code)
 
     def _get_regional_data_center(self, country_code: str) -> str:
@@ -147,17 +147,17 @@ class GeoService:
 
     def get_regional_dns(self, ip_address: str) -> str:
         """Get regional DNS name."""
-        endpoint = await self.get_nearest_endpoint(ip_address)
+        endpoint = self.get_nearest_endpoint(ip_address)
         return f"{endpoint}.gradeforge.com"
 
     def is_in_region(self, ip_address: str, country_code: str) -> bool:
         """Check if IP is in region."""
-        location = await self.get_location_from_ip(ip_address)
+        location = self.get_location_from_ip(ip_address)
         return location.country_code == country_code
 
     def get_timezone(self, ip_address: str) -> str:
         """Get timezone for location."""
-        location = await self.get_location_from_ip(ip_address)
+        location = self.get_location_from_ip(ip_address)
         return location.timezone
 
     def get_supported_regions(self) -> List[Dict]:

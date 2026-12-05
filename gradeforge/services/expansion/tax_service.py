@@ -60,12 +60,12 @@ class TaxService:
 
     def calculate_tax(self, amount: float, country: str, region: Optional[str] = None) -> float:
         """Calculate tax for purchase."""
-        tax_info = await self.get_tax_info(country, region)
+        tax_info = self.get_tax_info(country, region)
         return amount * tax_info.rate
 
     def calculate_total(self, amount: float, country: str, region: Optional[str] = None) -> float:
         """Calculate total with tax."""
-        tax = await self.calculate_tax(amount, country, region)
+        tax = self.calculate_tax(amount, country, region)
         return amount + tax
 
     def get_tax_info(self, country: str, region: Optional[str] = None) -> TaxInfo:
@@ -110,12 +110,12 @@ class TaxService:
 
     def is_taxable(self, product_type: str, country: str) -> bool:
         """Check if product is taxable in region."""
-        tax_info = await self.get_tax_info(country)
+        tax_info = self.get_tax_info(country)
         return tax_info.rate > 0 and product_type.lower() in tax_info.applicable_to
 
     def format_tax_breakdown(self, amount: float, country: str, region: Optional[str] = None) -> Dict:
         """Format tax breakdown."""
-        tax_info = await self.get_tax_info(country, region)
+        tax_info = self.get_tax_info(country, region)
         tax = amount * tax_info.rate
 
         return {
@@ -143,7 +143,7 @@ class TaxService:
 
     def get_invoice_tax_detail(self, line_items: list, country: str, region: Optional[str] = None) -> Dict:
         """Calculate tax for invoice (detailed)."""
-        tax_info = await self.get_tax_info(country, region)
+        tax_info = self.get_tax_info(country, region)
         subtotal = sum(item.get("amount", 0) for item in line_items)
         tax = subtotal * tax_info.rate
 
