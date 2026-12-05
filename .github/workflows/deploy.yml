@@ -1,0 +1,260 @@
+name: Build, Test, and Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  REGISTRY: us-central1-docker.pkg.dev
+  PROJECT_ID: gradeforge-prod
+  IMAGE_NAME: gradeforge
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linting
+        run: npm run lint
+
+      - name: Run all tests (500+)
+        run: npm run test:ci
+        timeout-minutes: 15
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage/lcov.info
+          fail_ci_if_error: true
+
+      - name: Enforce coverage threshold (80%)
+        run: npm run coverage:check
+        env:
+          COVERAGE_THRESHOLD: 80
+
+  build:
+    name: Build Docker Images
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    outputs:
+      web-image: ${{ steps.meta-web.outputs.tags }}
+      api-image: ${{ steps.meta-api.outputs.tags }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Configure Docker auth for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGISTRY }}
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./gradeforge-web
+          file: ./gradeforge-web/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/${{ env.IMAGE_NAME }}-web:${{ github.sha }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./gradeforge-backend
+          file: ./gradeforge-backend/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/${{ env.IMAGE_NAME }}-api:${{ github.sha }}
+
+      - name: Scan images for vulnerabilities
+        run: |
+          gcloud container images scan ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/${{ env.IMAGE_NAME }}-web:${{ github.sha }}
+          gcloud container images scan ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/${{ env.IMAGE_NAME }}-api:${{ github.sha }}
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials gradeforge-staging \
+            --region us-central1 \
+            --project ${{ env.PROJECT_ID }}
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: 'latest'
+
+      - name: Deploy to staging
+        run: |
+          helm upgrade --install gradeforge ./helm/gradeforge \
+            --namespace staging \
+            --values helm/values-staging.yaml \
+            --set web.image.tag=${{ github.sha }} \
+            --set api.image.tag=${{ github.sha }} \
+            --wait \
+            --timeout 10m
+
+      - name: Run smoke tests
+        run: |
+          kubectl port-forward -n staging svc/gradeforge-web 8080:80 &
+          sleep 5
+          curl http://localhost:8080/health || exit 1
+
+  deploy-production:
+    name: Deploy to Production
+    needs: [build, deploy-staging]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials gradeforge-prod \
+            --region us-central1 \
+            --project ${{ env.PROJECT_ID }}
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+
+      - name: Blue-Green Deployment
+        run: |
+          # Deploy green environment
+          helm upgrade --install gradeforge-green ./helm/gradeforge \
+            --namespace production \
+            --values helm/values-production.yaml \
+            --set web.image.tag=${{ github.sha }} \
+            --set api.image.tag=${{ github.sha }} \
+            --wait \
+            --timeout 10m
+
+          # Wait for health checks
+          kubectl wait --for=condition=ready pod \
+            -l app=gradeforge-green \
+            -n production \
+            --timeout=5m
+
+          # Switch traffic from blue to green
+          kubectl patch service gradeforge -n production \
+            -p '{"spec":{"selector":{"deployment":"green"}}}'
+
+      - name: Verify deployment
+        run: |
+          curl https://api.gradeforge.com/health || exit 1
+          curl https://app.gradeforge.com || exit 1
+
+  rollback:
+    name: Rollback on Failure
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    if: failure()
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials gradeforge-prod \
+            --region us-central1
+
+      - name: Rollback to blue environment
+        run: |
+          kubectl patch service gradeforge -n production \
+            -p '{"spec":{"selector":{"deployment":"blue"}}}'
+          echo "Rolled back to blue environment"
+
+      - name: Send alert to Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: 'Production deployment failed and was rolled back'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+
+  notify:
+    name: Notify Deployment Status
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Deployment to production completed
+            Commit: ${{ github.sha }}
+            Author: ${{ github.actor }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+
+      - name: Create GitHub Release
+        if: success()
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ github.run_number }}
+          release_name: "Release ${{ github.run_number }}"
+          body: "Deployed to production with commit ${{ github.sha }}"

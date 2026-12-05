@@ -1,0 +1,252 @@
+---
+# Web Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: gradeforge-web
+  namespace: production
+  labels:
+    app: gradeforge
+    component: web
+
+spec:
+  type: ClusterIP
+  selector:
+    app: gradeforge
+    component: web
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+      protocol: TCP
+
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+
+---
+# API Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: gradeforge-api
+  namespace: production
+  labels:
+    app: gradeforge
+    component: api
+
+spec:
+  type: ClusterIP
+  selector:
+    app: gradeforge
+    component: api
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+      protocol: TCP
+
+---
+# Ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gradeforge-ingress
+  namespace: production
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "gradeforge-ip"
+    networking.gke.io/managed-certificates: "gradeforge-cert"
+    kubernetes.io/ingress.allow-http: "false"
+    ingress.gcp.kubernetes.io/pre-shared-cert: "gradeforge-ssl-cert"
+
+spec:
+  rules:
+    - host: gradeforge.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gradeforge-web
+                port:
+                  number: 80
+
+    - host: www.gradeforge.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gradeforge-web
+                port:
+                  number: 80
+
+    - host: app.gradeforge.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gradeforge-web
+                port:
+                  number: 80
+
+    - host: api.gradeforge.com
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: gradeforge-api
+                port:
+                  number: 80
+
+---
+# Managed Certificate for HTTPS
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: gradeforge-cert
+  namespace: production
+
+spec:
+  domains:
+    - gradeforge.com
+    - www.gradeforge.com
+    - app.gradeforge.com
+    - api.gradeforge.com
+
+---
+# Backend Config for Health Checks and Session Affinity
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: gradeforge-backendconfig
+  namespace: production
+
+spec:
+  healthChecks:
+    - name: gradeforge-health-check
+  sessionAffinity:
+    affinityType: "CLIENT_IP"
+    affinityCookieTtlSec: 10800
+  timeoutSec: 30
+  connectionDraining:
+    drainingTimeoutSec: 60
+
+---
+# Cloud Armor Security Policy
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSecurityPolicy
+metadata:
+  name: gradeforge-security-policy
+  namespace: production
+
+spec:
+  description: "GradeForge security policy with DDoS protection and rate limiting"
+
+  rules:
+    # Allow health checks
+    - priority: 1000
+      description: "Allow health checks"
+      match:
+        srcIpRanges:
+          - 35.191.0.0/16
+          - 130.211.0.0/22
+      action: allow
+
+    # Rate limiting: Max 100 requests per minute per IP
+    - priority: 1001
+      description: "Rate limit to 100 requests per minute"
+      match:
+        versionedExpr: "CEL"
+        cexpr:
+          expression: "true"
+      action: "rate_based_ban"
+      rateLimitOptions:
+        conformAction: allow
+        rateLimit limitOptions:
+          rateLimitIntervalSec: 60
+          banDurationSec: 600
+        banThresholdCount: 100
+
+    # Block SQL injection attempts
+    - priority: 2000
+      description: "Block SQL injection"
+      match:
+        expr:
+          expression: "evaluatePreconfiguredExpr('sqli-v33-stable')"
+      action: deny(403)
+
+    # Block XSS attacks
+    - priority: 2001
+      description: "Block XSS"
+      match:
+        expr:
+          expression: "evaluatePreconfiguredExpr('xss-v33-stable')"
+      action: deny(403)
+
+    # Block common attacks
+    - priority: 2002
+      description: "Block common attacks"
+      match:
+        expr:
+          expression: "evaluatePreconfiguredExpr('owasp-crs-v030001-xss-sqli-rfi-php-rce-detect-sqli')"
+      action: deny(403)
+
+    # Allow everything else
+    - priority: 65535
+      description: "Default rule"
+      match:
+        versionedExpr: "CEL"
+        cexpr:
+          expression: "true"
+      action: allow
+
+---
+# ConfigMap for application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gradeforge-config
+  namespace: production
+  labels:
+    app: gradeforge
+
+data:
+  LOG_LEVEL: "info"
+  API_TIMEOUT: "30"
+  CACHE_TTL: "3600"
+  SESSION_TIMEOUT: "86400"
+  MAX_UPLOAD_SIZE: "52428800"
+  ENABLE_METRICS: "true"
+  ENABLE_TRACING: "true"
+
+---
+# Secret for sensitive data (use in production with Sealed Secrets or External Secrets)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gradeforge-secrets
+  namespace: production
+  labels:
+    app: gradeforge
+
+type: Opaque
+
+stringData:
+  # WARNING: These are placeholders. Use Sealed Secrets or External Secrets Operator
+  database-url: postgresql://gradeforge:CHANGE_ME@cloudsql-proxy:5432/gradeforge
+  jwt-secret: CHANGE_ME_JWT_SECRET_KEY
+  firebase-key: CHANGE_ME_FIREBASE_KEY
+  stripe-secret-key: sk_live_CHANGE_ME
+  sendgrid-api-key: SG.CHANGE_ME
+  api-key-salt: CHANGE_ME_API_KEY_SALT

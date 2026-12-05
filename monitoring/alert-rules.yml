@@ -1,0 +1,304 @@
+groups:
+  - name: gradeforge.rules
+    interval: 30s
+    rules:
+      # Application Availability Alerts
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          component: application
+        annotations:
+          summary: "High error rate detected on {{ $labels.job }}"
+          description: "Error rate is {{ $value | humanizePercentage }} (threshold: 5%)"
+
+      - alert: ServiceDown
+        expr: up{job=~"gradeforge-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: application
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service has been down for more than 1 minute"
+
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          component: application
+        annotations:
+          summary: "High latency detected on {{ $labels.job }}"
+          description: "P95 latency is {{ $value | humanizeDuration }} (threshold: 1s)"
+
+      # Pod Health Alerts
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[1h]) > 5
+        for: 10m
+        labels:
+          severity: critical
+          component: kubernetes
+        annotations:
+          summary: "Pod {{ $labels.pod }} is crash looping"
+          description: "Pod has restarted {{ $value }} times in the last hour"
+
+      - alert: PodNotReady
+        expr: sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown|Failed"}) > 0
+        for: 10m
+        labels:
+          severity: warning
+          component: kubernetes
+        annotations:
+          summary: "Pod {{ $labels.pod }} is not ready"
+          description: "Pod has been in {{ $labels.phase }} state for more than 10 minutes"
+
+      - alert: ContainerOOMKiller
+        expr: kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+        for: 1m
+        labels:
+          severity: critical
+          component: kubernetes
+        annotations:
+          summary: "Container {{ $labels.container }} was OOMKilled"
+          description: "Container was killed due to out of memory condition"
+
+      # Resource Utilization Alerts
+      - alert: HighCPUUsage
+        expr: (1 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])))) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | humanizePercentage }} (threshold: 80%)"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value | humanizePercentage }} (threshold: 90%)"
+
+      - alert: DiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value | humanizePercentage }} (threshold: 85%)"
+
+      - alert: DiskSpaceVeryLow
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) > 0.95
+        for: 5m
+        labels:
+          severity: critical
+          component: infrastructure
+        annotations:
+          summary: "Critical disk space shortage on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value | humanizePercentage }} (threshold: 95%)"
+
+      # Database Alerts
+      - alert: DatabaseConnectionPoolExhausted
+        expr: pg_stat_activity_count > 90
+        for: 2m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "Database connection pool nearly exhausted"
+          description: "Active connections: {{ $value }} / 100"
+
+      - alert: SlowQueries
+        expr: rate(pg_slow_queries_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Slow queries detected"
+          description: "Slow query rate: {{ $value }} queries/sec"
+
+      - alert: DatabaseReplicationLag
+        expr: pg_replication_lag_seconds > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Database replication lag detected"
+          description: "Replication lag: {{ $value | humanizeDuration }}"
+
+      - alert: LowDiskSpace
+        expr: pg_database_size_bytes / 1024 / 1024 / 1024 / 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Database disk space running low"
+          description: "Database usage: {{ $value }}%"
+
+      # Cache Alerts
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: cache
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache service is not responding"
+
+      - alert: RedisHighMemory
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Memory usage: {{ $value | humanizePercentage }}"
+
+      - alert: RedisHighConnectionCount
+        expr: redis_connected_clients / redis_config_maxclients > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "High Redis connection count"
+          description: "Connections: {{ $value | humanizePercentage }} of max"
+
+      # API Performance Alerts
+      - alert: GraphQLErrorRate
+        expr: rate(graphql_errors_total[5m]) / rate(graphql_requests_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          component: api
+        annotations:
+          summary: "High GraphQL error rate"
+          description: "Error rate: {{ $value | humanizePercentage }}"
+
+      - alert: APIResponseTime
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="gradeforge-api"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          component: api
+        annotations:
+          summary: "API response time too high"
+          description: "P99 response time: {{ $value | humanizeDuration }}"
+
+      # Authentication Alerts
+      - alert: HighAuthFailureRate
+        expr: rate(auth_failures_total[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+          component: authentication
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Failure rate: {{ $value }} failures/sec"
+
+      - alert: BruteForceAttackDetected
+        expr: rate(failed_login_attempts_total{source_ip!~"127\\.0\\.0\\.1"}[1m]) > 10
+        for: 1m
+        labels:
+          severity: critical
+          component: security
+        annotations:
+          summary: "Potential brute force attack detected"
+          description: "Failed attempts from {{ $labels.source_ip }}: {{ $value }}/min"
+
+      # Marketplace Alerts
+      - alert: TransactionFailureRate
+        expr: rate(transaction_failures_total[5m]) / rate(transactions_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          component: marketplace
+        annotations:
+          summary: "High transaction failure rate"
+          description: "Failure rate: {{ $value | humanizePercentage }}"
+
+      - alert: EscrowPaymentStuck
+        expr: escrow_pending_payout_duration_seconds > 86400
+        for: 1h
+        labels:
+          severity: critical
+          component: marketplace
+        annotations:
+          summary: "Escrow payment stuck"
+          description: "Payment pending for {{ $value | humanizeDuration }}"
+
+      # Grading Pipeline Alerts
+      - alert: GradingQueueBacklog
+        expr: grading_queue_length > 1000
+        for: 10m
+        labels:
+          severity: warning
+          component: grading
+        annotations:
+          summary: "Grading queue backlog"
+          description: "Queue length: {{ $value }} jobs"
+
+      - alert: GradingJobTimeout
+        expr: rate(grading_job_timeouts_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: grading
+        annotations:
+          summary: "High grading job timeout rate"
+          description: "Timeouts: {{ $value }} jobs/sec"
+
+      # Webhook Alerts
+      - alert: WebhookFailureRate
+        expr: rate(webhook_delivery_failures_total[5m]) / rate(webhook_deliveries_total[5m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          component: webhooks
+        annotations:
+          summary: "High webhook failure rate"
+          description: "Failure rate: {{ $value | humanizePercentage }}"
+
+      - alert: WebhookQueueBacklog
+        expr: webhook_queue_length > 10000
+        for: 15m
+        labels:
+          severity: warning
+          component: webhooks
+        annotations:
+          summary: "Webhook queue backlog"
+          description: "Queue length: {{ $value }} events"
+
+      # Certificate Alerts
+      - alert: CertificateExpiringSoon
+        expr: (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 30
+        for: 1h
+        labels:
+          severity: warning
+          component: security
+        annotations:
+          summary: "SSL certificate expiring soon"
+          description: "Certificate {{ $labels.name }} expires in {{ $value | humanize }} days"
+
+      - alert: CertificateExpired
+        expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 0
+        for: 1m
+        labels:
+          severity: critical
+          component: security
+        annotations:
+          summary: "SSL certificate expired"
+          description: "Certificate {{ $labels.name }} has expired"

@@ -1,0 +1,185 @@
+---
+# Production Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+  labels:
+    name: production
+    environment: production
+  annotations:
+    description: "Production environment for GradeForge"
+
+---
+# Staging Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging
+  labels:
+    name: staging
+    environment: staging
+  annotations:
+    description: "Staging environment for GradeForge"
+
+---
+# Service Account for GradeForge
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gradeforge
+  namespace: production
+  labels:
+    app: gradeforge
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gradeforge
+  namespace: staging
+  labels:
+    app: gradeforge
+
+---
+# ClusterRole for GradeForge
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gradeforge
+  labels:
+    app: gradeforge
+
+rules:
+  # Read pod information
+  - apiGroups: [""]
+    resources: ["pods", "pods/logs"]
+    verbs: ["get", "list", "watch"]
+
+  # Read deployment information
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch"]
+
+  # Read service information
+  - apiGroups: [""]
+    resources: ["services", "endpoints"]
+    verbs: ["get", "list"]
+
+  # Read configmaps and secrets
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+
+---
+# ClusterRoleBinding for Production
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gradeforge-production
+  labels:
+    app: gradeforge
+
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gradeforge
+
+subjects:
+  - kind: ServiceAccount
+    name: gradeforge
+    namespace: production
+
+---
+# ClusterRoleBinding for Staging
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gradeforge-staging
+  labels:
+    app: gradeforge
+
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gradeforge
+
+subjects:
+  - kind: ServiceAccount
+    name: gradeforge
+    namespace: staging
+
+---
+# Network Policies - Deny all by default, then allow specific traffic
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: production
+
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gradeforge
+  namespace: production
+
+spec:
+  podSelector:
+    matchLabels:
+      app: gradeforge
+
+  policyTypes:
+    - Ingress
+    - Egress
+
+  ingress:
+    # Allow from ingress controller
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 3000
+        - protocol: TCP
+          port: 5000
+
+  egress:
+    # Allow DNS
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+
+    # Allow to external services (HTTPS)
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 443
+
+    # Allow to database
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgresql
+      ports:
+        - protocol: TCP
+          port: 5432
+
+    # Allow to cache
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - protocol: TCP
+          port: 6379
