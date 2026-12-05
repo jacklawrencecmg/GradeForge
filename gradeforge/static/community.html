@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Community - Connect with other collectors and traders">
+    <meta name="theme-color" content="#6366f1">
+    <title>Community - GradeForge</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-16) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .btn {
+            padding: var(--space-10) var(--space-16);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .content-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            gap: var(--space-24);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .sidebar-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-16);
+        }
+
+        .sidebar-title {
+            font-weight: 600;
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-sm);
+            text-transform: uppercase;
+            color: var(--color-text-secondary);
+        }
+
+        .nav-link {
+            display: block;
+            padding: var(--space-8) var(--space-12);
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--color-text);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-4);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-24);
+        }
+
+        .feed-item {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-20);
+            margin-bottom: var(--space-16);
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            margin-bottom: var(--space-12);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .feed-user-info {
+            flex: 1;
+        }
+
+        .feed-username {
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-2);
+        }
+
+        .feed-time {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+        }
+
+        .feed-content {
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-sm);
+            line-height: 1.6;
+        }
+
+        .feed-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--color-background), var(--color-surface-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-12);
+        }
+
+        .feed-actions {
+            display: flex;
+            gap: var(--space-16);
+            padding-top: var(--space-12);
+            border-top: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .feed-action {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .feed-action:hover {
+            color: var(--color-primary);
+        }
+
+        .comment-section {
+            background-color: var(--color-background);
+            border-radius: 10px;
+            padding: var(--space-12);
+            margin-top: var(--space-12);
+        }
+
+        .comment-item {
+            display: flex;
+            gap: var(--space-8);
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-sm);
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .comment-text {
+            color: var(--color-text);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .input-box {
+            display: flex;
+            gap: var(--space-8);
+            align-items: flex-end;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: var(--space-10) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: var(--font-size-sm);
+            font-family: inherit;
+            resize: vertical;
+            min-height: 36px;
+        }
+
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .right-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-16);
+        }
+
+        .right-title {
+            font-weight: 600;
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-sm);
+        }
+
+        .trending-item {
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .trending-item:hover {
+            color: var(--color-primary);
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+
+        .trending-tag {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .trending-count {
+            color: var(--color-text-secondary);
+            font-size: 12px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .member-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .member-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .member-name {
+            font-weight: 500;
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .member-status {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: var(--space-12);
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: var(--space-20);
+        }
+
+        .tab-link {
+            padding: var(--space-12) var(--space-16);
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .tab-link.active {
+            border-bottom-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        @media (max-width: 1024px) {
+            .content-layout {
+                grid-template-columns: 1fr 280px;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .right-sidebar {
+                display: none;
+            }
+
+            .container {
+                padding: var(--space-16);
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .tab-nav {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>👥 Community</h1>
+                <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Connect with other collectors and traders</p>
+            </div>
+            <button class="btn btn-primary">📝 Create Post</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="content-layout">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Categories</div>
+                    <a class="nav-link active">🔥 For You</a>
+                    <a class="nav-link">📢 Recent</a>
+                    <a class="nav-link">🏆 Popular</a>
+                    <a class="nav-link">🎯 Following</a>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="sidebar-title">Topics</div>
+                    <a class="nav-link">Baseball</a>
+                    <a class="nav-link">Pokémon</a>
+                    <a class="nav-link">MTG</a>
+                    <a class="nav-link">Trading</a>
+                    <a class="nav-link">Investing</a>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="sidebar-title">My Groups</div>
+                    <a class="nav-link">🏀 Vintage Collectors</a>
+                    <a class="nav-link">💎 High Value Cards</a>
+                    <a class="nav-link">🤝 Trading Network</a>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <div class="tab-link active">🔥 For You</div>
+                    <div class="tab-link">📢 Recent</div>
+                    <div class="tab-link">🏆 Popular</div>
+                </div>
+
+                <!-- Feed Items -->
+                <div class="feed-item">
+                    <div class="feed-header">
+                        <div class="user-avatar">JL</div>
+                        <div class="feed-user-info">
+                            <div class="feed-username">John Lawrence</div>
+                            <div class="feed-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        Just graded my first 1952 Mickey Mantle card! 🎉 This card is in amazing condition. Can't wait to get the official grading results.
+                    </div>
+                    <div class="feed-image">🎴 Card Image</div>
+                    <div class="feed-actions">
+                        <div class="feed-action">👍 24 likes</div>
+                        <div class="feed-action">💬 8 comments</div>
+                        <div class="feed-action">🔗 Share</div>
+                    </div>
+                    <div class="comment-section">
+                        <div class="comment-item">
+                            <div class="comment-avatar">SJ</div>
+                            <div class="comment-content">
+                                <div class="comment-user">Sarah Johnson</div>
+                                <div class="comment-text">That's an incredible find! What condition do you think it'll grade?</div>
+                            </div>
+                        </div>
+                        <div class="comment-item">
+                            <div class="comment-avatar">MC</div>
+                            <div class="comment-content">
+                                <div class="comment-user">Mike Chen</div>
+                                <div class="comment-text">Looking sharp! Did you use GradeForge for the initial analysis?</div>
+                            </div>
+                        </div>
+                        <div class="input-box">
+                            <textarea class="comment-input" placeholder="Add a comment..." rows="2"></textarea>
+                            <button class="btn btn-primary" style="padding: 8px 12px; font-size: 12px;">Post</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feed-item">
+                    <div class="feed-header">
+                        <div class="user-avatar">RP</div>
+                        <div class="feed-user-info">
+                            <div class="feed-username">Rachel Park</div>
+                            <div class="feed-time">4 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        Trading tip: Always check recent sales history before making an offer. I just found a great deal by comparing comps! 📊
+                    </div>
+                    <div class="feed-actions">
+                        <div class="feed-action">👍 156 likes</div>
+                        <div class="feed-action">💬 32 comments</div>
+                        <div class="feed-action">🔗 Share</div>
+                    </div>
+                </div>
+
+                <div class="feed-item">
+                    <div class="feed-header">
+                        <div class="user-avatar">KC</div>
+                        <div class="feed-user-info">
+                            <div class="feed-username">Kyle Chen</div>
+                            <div class="feed-time">6 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        Just hit 1,000 cards in my collection! 🎊 Three years of hunting and trading paid off. Special thanks to this amazing community for all the help and advice!
+                    </div>
+                    <div class="feed-image">🎴 Milestone Collection Image</div>
+                    <div class="feed-actions">
+                        <div class="feed-action">👍 342 likes</div>
+                        <div class="feed-action">💬 56 comments</div>
+                        <div class="feed-action">🔗 Share</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="right-sidebar">
+                <div class="right-card">
+                    <div class="right-title">🔥 Trending Now</div>
+                    <div class="trending-item">
+                        <div class="trending-tag">#VintageBaseball</div>
+                        <div class="trending-count">2.4K posts</div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-tag">#PSA10</div>
+                        <div class="trending-count">1.8K posts</div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-tag">#Trading</div>
+                        <div class="trending-count">3.2K posts</div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-tag">#CollectorsUnite</div>
+                        <div class="trending-count">1.1K posts</div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-tag">#MintCondition</div>
+                        <div class="trending-count">892 posts</div>
+                    </div>
+                </div>
+
+                <div class="right-card">
+                    <div class="right-title">👥 Suggested Members</div>
+                    <div class="member-item">
+                        <div class="member-avatar">DB</div>
+                        <div class="member-info">
+                            <div class="member-name">David Brown</div>
+                            <div class="member-status">Collector</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;">Follow</button>
+                    </div>
+                    <div class="member-item">
+                        <div class="member-avatar">EL</div>
+                        <div class="member-info">
+                            <div class="member-name">Emily Lee</div>
+                            <div class="member-status">Investor</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;">Follow</button>
+                    </div>
+                    <div class="member-item">
+                        <div class="member-avatar">AS</div>
+                        <div class="member-info">
+                            <div class="member-name">Alex Smith</div>
+                            <div class="member-status">Trader</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;">Follow</button>
+                    </div>
+                </div>
+
+                <div class="right-card">
+                    <div class="right-title">📚 Resources</div>
+                    <a class="nav-link" style="margin-bottom: 8px; display: block;">📖 Grading Guide</a>
+                    <a class="nav-link" style="margin-bottom: 8px; display: block;">💡 Investment Tips</a>
+                    <a class="nav-link" style="margin-bottom: 8px; display: block;">📊 Market Data</a>
+                    <a class="nav-link" style="display: block;">🤝 Trader Directory</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Community page initialized');
+    </script>
+</body>
+</html>

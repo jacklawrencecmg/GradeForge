@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Wishlist - Track and manage cards you want to add to your collection">
+    <meta name="theme-color" content="#6366f1">
+    <title>Wishlist - GradeForge</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-16) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-12);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: var(--space-10) var(--space-16);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: var(--space-16);
+            margin-bottom: var(--space-24);
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: var(--space-10) var(--space-14);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: var(--font-size-sm);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        .search-box input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: var(--space-12);
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: var(--space-10) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+        }
+
+        .wishlist-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .wishlist-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wishlist-card:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .card-image-container {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, var(--color-surface-secondary), var(--color-border));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image-placeholder {
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            opacity: 0.3;
+        }
+
+        .card-image-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .priority-badge {
+            position: absolute;
+            top: var(--space-12);
+            right: var(--space-12);
+            padding: var(--space-6) var(--space-10);
+            border-radius: 20px;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .priority-medium {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .priority-low {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .card-content {
+            padding: var(--space-16);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            margin-bottom: var(--space-12);
+        }
+
+        .card-name {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+            line-height: 1.4;
+        }
+
+        .card-meta {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .card-stats {
+            display: flex;
+            gap: var(--space-12);
+            margin-bottom: var(--space-12);
+            padding-bottom: var(--space-12);
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-xs);
+            text-transform: uppercase;
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-notes {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-12);
+            padding: var(--space-8);
+            background-color: var(--color-background);
+            border-radius: 6px;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: var(--space-8);
+            margin-top: auto;
+        }
+
+        .card-btn {
+            flex: 1;
+            padding: var(--space-8) var(--space-12);
+            border-radius: 6px;
+            border: none;
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card-btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .card-btn-primary:hover {
+            background-color: #4f46e5;
+        }
+
+        .card-btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .card-btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-48);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: var(--space-16);
+            opacity: 0.3;
+        }
+
+        .empty-state-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+        }
+
+        .empty-state-text {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-24);
+        }
+
+        .table-view {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-20);
+        }
+
+        .table-view th {
+            background-color: var(--color-surface-secondary);
+            padding: var(--space-12) var(--space-16);
+            text-align: left;
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .table-view td {
+            padding: var(--space-12) var(--space-16);
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .table-view tr:hover {
+            background-color: var(--color-surface-secondary);
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: var(--space-12);
+            align-items: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: var(--space-8);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: var(--color-surface);
+        }
+
+        .view-toggle button {
+            padding: var(--space-8) var(--space-12);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .view-toggle button.active {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: var(--space-12);
+            }
+
+            .header h1 {
+                font-size: var(--font-size-xl);
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .container {
+                padding: var(--space-16);
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .wishlist-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: var(--space-16);
+            }
+
+            .table-view {
+                font-size: var(--font-size-xs);
+            }
+
+            .table-view th,
+            .table-view td {
+                padding: var(--space-8) var(--space-10);
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>📌 Wishlist</h1>
+                <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Track cards you want to add to your collection</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openAddWishlistModal()">+ Add Card</button>
+                <button class="btn btn-secondary" onclick="toggleViewMode()">📊 Switch View</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search cards by name, set, player..." onkeyup="filterWishlist()">
+            </div>
+            <div class="filter-group">
+                <select id="priorityFilter" onchange="filterWishlist()">
+                    <option value="">All Priorities</option>
+                    <option value="high">High Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                </select>
+                <select id="sortBy" onchange="filterWishlist()">
+                    <option value="added">Recently Added</option>
+                    <option value="priority">Priority</option>
+                    <option value="target-price">Target Price</option>
+                    <option value="name">Card Name</option>
+                </select>
+                <div class="view-toggle">
+                    <button class="active" onclick="switchView('grid')">🔲 Grid</button>
+                    <button onclick="switchView('list')">📋 List</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid View -->
+        <div id="gridView" class="wishlist-container">
+            <!-- Sample wishlist cards -->
+            <div class="wishlist-card">
+                <div class="card-image-container">
+                    <div class="card-image-placeholder">🎴</div>
+                    <div class="priority-badge priority-high">High</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-name">1952 Mickey Mantle Topps</div>
+                        <div class="card-meta">
+                            <span>Baseball</span>
+                            <span>PSA 8</span>
+                        </div>
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Target</div>
+                            <div class="stat-value">$18,500</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Market</div>
+                            <div class="stat-value">$19,200</div>
+                        </div>
+                    </div>
+                    <div class="card-notes">Looking for near mint condition. Need to find certified PSA 8 copy. Added on Dec 1st.</div>
+                    <div class="card-actions">
+                        <button class="card-btn card-btn-primary">View Market</button>
+                        <button class="card-btn card-btn-secondary">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wishlist-card">
+                <div class="card-image-container">
+                    <div class="card-image-placeholder">🎴</div>
+                    <div class="priority-badge priority-medium">Medium</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-name">Charizard Holographic 1st Edition</div>
+                        <div class="card-meta">
+                            <span>Pokémon</span>
+                            <span>PSA 9</span>
+                        </div>
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Target</div>
+                            <div class="stat-value">$12,000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Market</div>
+                            <div class="stat-value">$14,500</div>
+                        </div>
+                    </div>
+                    <div class="card-notes">Waiting for price to drop. Set price alert at $11,500.</div>
+                    <div class="card-actions">
+                        <button class="card-btn card-btn-primary">View Market</button>
+                        <button class="card-btn card-btn-secondary">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wishlist-card">
+                <div class="card-image-container">
+                    <div class="card-image-placeholder">🎴</div>
+                    <div class="priority-badge priority-low">Low</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-name">Black Lotus Limited Edition</div>
+                        <div class="card-meta">
+                            <span>MTG</span>
+                            <span>Mint</span>
+                        </div>
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Target</div>
+                            <div class="stat-value">$25,000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Market</div>
+                            <div class="stat-value">$28,000</div>
+                        </div>
+                    </div>
+                    <div class="card-notes">Long term hold. Collecting for investment portfolio.</div>
+                    <div class="card-actions">
+                        <button class="card-btn card-btn-primary">View Market</button>
+                        <button class="card-btn card-btn-secondary">Remove</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- List View (Hidden by default) -->
+        <div id="listView" style="display: none;">
+            <table class="table-view">
+                <thead>
+                    <tr>
+                        <th>Card Name</th>
+                        <th>Type</th>
+                        <th>Target Price</th>
+                        <th>Market Price</th>
+                        <th>Priority</th>
+                        <th>Added Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1952 Mickey Mantle Topps</td>
+                        <td>Baseball</td>
+                        <td>$18,500</td>
+                        <td>$19,200</td>
+                        <td><span style="background-color: #ef4444; color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">HIGH</span></td>
+                        <td>Dec 1, 2024</td>
+                        <td>
+                            <button class="card-btn card-btn-secondary" style="padding: 4px 8px; font-size: 11px;">View</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Charizard Holographic 1st Edition</td>
+                        <td>Pokémon</td>
+                        <td>$12,000</td>
+                        <td>$14,500</td>
+                        <td><span style="background-color: #f59e0b; color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">MEDIUM</span></td>
+                        <td>Nov 28, 2024</td>
+                        <td>
+                            <button class="card-btn card-btn-secondary" style="padding: 4px 8px; font-size: 11px;">View</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Black Lotus Limited Edition</td>
+                        <td>MTG</td>
+                        <td>$25,000</td>
+                        <td>$28,000</td>
+                        <td><span style="background-color: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">LOW</span></td>
+                        <td>Nov 15, 2024</td>
+                        <td>
+                            <button class="card-btn card-btn-secondary" style="padding: 4px 8px; font-size: 11px;">View</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function openAddWishlistModal() {
+            alert('Opening add card to wishlist modal...');
+            // TODO: Implement modal for adding cards
+        }
+
+        function toggleViewMode() {
+            const gridView = document.getElementById('gridView');
+            const listView = document.getElementById('listView');
+
+            if (gridView.style.display === 'none') {
+                gridView.style.display = 'grid';
+                listView.style.display = 'none';
+            } else {
+                gridView.style.display = 'none';
+                listView.style.display = 'table';
+            }
+        }
+
+        function switchView(view) {
+            const gridView = document.getElementById('gridView');
+            const listView = document.getElementById('listView');
+            const buttons = document.querySelectorAll('.view-toggle button');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'grid') {
+                gridView.style.display = 'grid';
+                listView.style.display = 'none';
+            } else {
+                gridView.style.display = 'none';
+                listView.style.display = 'table';
+            }
+        }
+
+        function filterWishlist() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            console.log('Filtering by:', { searchTerm, priorityFilter, sortBy });
+            // TODO: Implement filtering logic
+        }
+    </script>
+</body>
+</html>

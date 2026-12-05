@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Price Alerts - Set and manage price alerts for trading cards">
+    <meta name="theme-color" content="#6366f1">
+    <title>Price Alerts - GradeForge</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-16) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .btn {
+            padding: var(--space-10) var(--space-16);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .card-section {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-24);
+        }
+
+        .section-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+            padding-bottom: var(--space-12);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .alert-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: var(--font-size-sm);
+        }
+
+        .form-control {
+            padding: var(--space-10) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: var(--font-size-sm);
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-12);
+        }
+
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+        }
+
+        .alert-item {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--space-12);
+        }
+
+        .alert-item.triggered {
+            border-left: 4px solid #10b981;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .alert-info {
+            flex: 1;
+        }
+
+        .alert-card-name {
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        .alert-meta {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            display: flex;
+            gap: var(--space-12);
+            margin-bottom: var(--space-8);
+        }
+
+        .alert-condition {
+            display: flex;
+            gap: var(--space-12);
+            font-size: var(--font-size-sm);
+            padding: var(--space-8);
+            background-color: var(--color-surface);
+            border-radius: 6px;
+            margin-bottom: var(--space-8);
+        }
+
+        .alert-condition-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .alert-condition-label {
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .alert-condition-value {
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .alert-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            font-size: var(--font-size-xs);
+        }
+
+        .status-badge {
+            padding: var(--space-4) var(--space-8);
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-triggered {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+
+        .alert-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .alert-actions button {
+            padding: var(--space-6) var(--space-10);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .trigger-history {
+            margin-top: var(--space-20);
+            padding-top: var(--space-20);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-12) 0;
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-xs);
+        }
+
+        .history-price {
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-12);
+            margin-top: var(--space-16);
+        }
+
+        .stat-card {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+        }
+
+        .settings-section {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            margin-top: var(--space-16);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-12) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+        }
+
+        .setting-desc {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-2);
+        }
+
+        .toggle-switch {
+            width: 48px;
+            height: 28px;
+            background-color: var(--color-border);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: var(--color-primary);
+        }
+
+        .toggle-slider {
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 22px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-12);
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+        }
+
+        .empty-text {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-16);
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-16);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: var(--space-12);
+                text-align: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-item {
+                flex-direction: column;
+            }
+
+            .alert-actions {
+                width: 100%;
+                flex-direction: row;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-12);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>🔔 Price Alerts</h1>
+                <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Get notified when card prices drop to your target</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="content-grid">
+            <!-- Create New Alert -->
+            <div class="card-section">
+                <div class="section-title">➕ Create New Alert</div>
+
+                <form class="alert-form" onsubmit="createAlert(event)">
+                    <div class="form-group">
+                        <label class="form-label">Card Name</label>
+                        <input type="text" class="form-control" placeholder="Search cards..." required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Card Grade</label>
+                            <select class="form-control" required>
+                                <option>Any</option>
+                                <option>PSA 10</option>
+                                <option>PSA 9</option>
+                                <option>PSA 8</option>
+                                <option>PSA 7</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Card Type</label>
+                            <select class="form-control" required>
+                                <option>Any</option>
+                                <option>Baseball</option>
+                                <option>Basketball</option>
+                                <option>Pokémon</option>
+                                <option>MTG</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Alert Type</label>
+                            <select class="form-control" required>
+                                <option>Price Drops Below</option>
+                                <option>Price Rises Above</option>
+                                <option>Price Change %</option>
+                                <option>Any Price Change</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Target Price / %</label>
+                            <input type="number" class="form-control" placeholder="e.g., 15000" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notification Preferences</label>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <span style="font-size: 14px;">📧 Email</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <span style="font-size: 14px;">🔔 Push</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox">
+                                <span style="font-size: 14px;">💬 SMS</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Create Alert</button>
+                </form>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Active Alerts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Triggered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Alerts -->
+            <div class="card-section">
+                <div class="section-title">📋 Active Alerts</div>
+
+                <div class="alert-list">
+                    <div class="alert-item triggered">
+                        <div class="alert-info">
+                            <div class="alert-card-name">🏀 1952 Mickey Mantle</div>
+                            <div class="alert-meta">
+                                <span>PSA 8</span>
+                                <span>Baseball</span>
+                                <span>Created Nov 20</span>
+                            </div>
+                            <div class="alert-condition">
+                                <div class="alert-condition-item">
+                                    <span class="alert-condition-label">When</span>
+                                    <span class="alert-condition-value">Price ↓ Below $18,000</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--color-text-secondary);">
+                                ✅ <strong>Triggered Dec 2 at $17,850</strong>
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            <span class="alert-status">
+                                <span class="status-badge status-triggered">TRIGGERED</span>
+                            </span>
+                            <button class="btn btn-secondary" onclick="viewCard(this)">View Card</button>
+                            <button class="btn btn-secondary" onclick="pauseAlert(this)">Pause</button>
+                            <button class="btn btn-danger" onclick="deleteAlert(this)">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="alert-item">
+                        <div class="alert-info">
+                            <div class="alert-card-name">🎴 Charizard Holographic</div>
+                            <div class="alert-meta">
+                                <span>PSA 9</span>
+                                <span>Pokémon</span>
+                                <span>Created Nov 15</span>
+                            </div>
+                            <div class="alert-condition">
+                                <div class="alert-condition-item">
+                                    <span class="alert-condition-label">When</span>
+                                    <span class="alert-condition-value">Price ↓ Below $11,500</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--color-text-secondary);">
+                                Current: $14,200 • 23% above target
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            <span class="alert-status">
+                                <span class="status-badge status-active">ACTIVE</span>
+                            </span>
+                            <button class="btn btn-secondary" onclick="viewCard(this)">View Card</button>
+                            <button class="btn btn-secondary" onclick="pauseAlert(this)">Pause</button>
+                            <button class="btn btn-danger" onclick="deleteAlert(this)">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="alert-item">
+                        <div class="alert-info">
+                            <div class="alert-card-name">🃏 Black Lotus Limited</div>
+                            <div class="alert-meta">
+                                <span>Mint</span>
+                                <span>MTG</span>
+                                <span>Created Oct 10</span>
+                            </div>
+                            <div class="alert-condition">
+                                <div class="alert-condition-item">
+                                    <span class="alert-condition-label">When</span>
+                                    <span class="alert-condition-value">Price ↑ Above $30,000</span>
+                                </div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--color-text-secondary);">
+                                Current: $28,500 • Waiting for 5% increase
+                            </div>
+                        </div>
+                        <div class="alert-actions">
+                            <span class="alert-status">
+                                <span class="status-badge status-active">ACTIVE</span>
+                            </span>
+                            <button class="btn btn-secondary" onclick="viewCard(this)">View Card</button>
+                            <button class="btn btn-secondary" onclick="pauseAlert(this)">Pause</button>
+                            <button class="btn btn-danger" onclick="deleteAlert(this)">Delete</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="section-title" style="border-bottom: none; margin: 0 0 var(--space-12) 0;">⚙️ Alert Settings</div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Email Notifications</div>
+                            <div class="setting-desc">Get emails when alerts trigger</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">Push Notifications</div>
+                            <div class="setting-desc">Get browser notifications</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label">SMS Alerts</div>
+                            <div class="setting-desc">Get text messages (premium feature)</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSetting(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trigger History -->
+        <div class="card-section">
+            <div class="section-title">📊 Trigger History</div>
+
+            <div class="trigger-history">
+                <div class="history-item">
+                    <div>
+                        <strong>1952 Mickey Mantle</strong> - Price dropped to <span class="history-price">$17,850</span>
+                    </div>
+                    <div class="history-time">Today 2:30 PM</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <strong>Vintage Card Collection</strong> - Price increased by <span class="history-price">+$450</span>
+                    </div>
+                    <div class="history-time">Yesterday 11:15 AM</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <strong>Pokémon Base Set Booster</strong> - Price dropped to <span class="history-price">$2,200</span>
+                    </div>
+                    <div class="history-time">Dec 1 5:45 PM</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <strong>Basketball Legend Card</strong> - Price increased by <span class="history-price">+$1,200</span>
+                    </div>
+                    <div class="history-time">Nov 30 3:20 PM</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createAlert(e) {
+            e.preventDefault();
+            alert('Alert created successfully!');
+            // TODO: Implement backend integration
+        }
+
+        function viewCard() {
+            alert('Opening card details...');
+        }
+
+        function pauseAlert(btn) {
+            const item = btn.closest('.alert-item');
+            const badge = item.querySelector('.status-badge');
+            badge.textContent = 'PAUSED';
+            badge.className = 'status-badge';
+            badge.style.backgroundColor = '#f3f4f6';
+            badge.style.color = '#6b7280';
+        }
+
+        function deleteAlert(btn) {
+            if (confirm('Remove this alert?')) {
+                btn.closest('.alert-item').remove();
+            }
+        }
+
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

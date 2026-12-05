@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Admin Dashboard - Platform analytics and management">
+    <meta name="theme-color" content="#6366f1">
+    <title>Admin Dashboard - GradeForge</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-16) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .btn {
+            padding: var(--space-10) var(--space-16);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-16);
+            margin-bottom: var(--space-24);
+        }
+
+        .stat-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-20);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.1);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-bottom: var(--space-8);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-change {
+            font-size: var(--font-size-xs);
+            color: #10b981;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-24);
+        }
+
+        .card-section {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-24);
+        }
+
+        .section-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+            padding-bottom: var(--space-12);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: var(--color-background);
+        }
+
+        th {
+            padding: var(--space-12) var(--space-16);
+            text-align: left;
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        td {
+            padding: var(--space-12) var(--space-16);
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        tr:hover {
+            background-color: var(--color-background);
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: var(--space-4) var(--space-8);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--color-background), var(--color-surface-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            margin-top: var(--space-12);
+        }
+
+        .action-btn {
+            padding: 6px 10px;
+            font-size: 11px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: var(--space-4);
+        }
+
+        .action-view {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .action-edit {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .action-delete {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: var(--space-12);
+            margin-bottom: var(--space-16);
+            flex-wrap: wrap;
+        }
+
+        select, input[type="date"] {
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: var(--font-size-sm);
+        }
+
+        .alert-box {
+            background-color: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+            color: #92400e;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        .alert-text {
+            font-size: var(--font-size-sm);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-12) 0;
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: var(--color-text-secondary);
+        }
+
+        .metric-value {
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-16);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: var(--space-12);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            select, input[type="date"] {
+                width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>⚙️ Admin Dashboard</h1>
+                <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Platform management and analytics</p>
+            </div>
+            <button class="btn btn-secondary">🔄 Refresh Data</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Key Metrics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value">24,582</div>
+                <div class="stat-change">↑ 12.5% this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Cards Analyzed</div>
+                <div class="stat-value">1.2M</div>
+                <div class="stat-change">↑ 8.3% this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Platform Revenue</div>
+                <div class="stat-value">$287K</div>
+                <div class="stat-change">↑ 15.7% this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Premium</div>
+                <div class="stat-value">3,241</div>
+                <div class="stat-change">↑ 6.2% this month</div>
+            </div>
+        </div>
+
+        <!-- Alerts and Notices -->
+        <div class="alert-box">
+            <div class="alert-title">⚠️ System Notice</div>
+            <div class="alert-text">3 cards flagged for review (potential duplicates). 2 users pending email verification.</div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="content-grid">
+            <div class="card-section">
+                <div class="section-title">📊 User Growth Chart</div>
+                <div class="chart-placeholder">Chart visualization placeholder (1200x300px)</div>
+                <div style="margin-top: var(--space-16);">
+                    <div class="metric-row">
+                        <div class="metric-label">New Users Today</div>
+                        <div class="metric-value">245</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">Active Today</div>
+                        <div class="metric-value">8,342</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">Monthly Churn</div>
+                        <div class="metric-value">2.3%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <div class="section-title">💰 Revenue Analytics</div>
+                <div class="chart-placeholder">Chart visualization placeholder (1200x300px)</div>
+                <div style="margin-top: var(--space-16);">
+                    <div class="metric-row">
+                        <div class="metric-label">Monthly Recurring</div>
+                        <div class="metric-value">$245K</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">One-time Purchases</div>
+                        <div class="metric-value">$42K</div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-label">Avg Customer LTV</div>
+                        <div class="metric-value">$1,240</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management -->
+        <div class="card-section" style="margin-bottom: var(--space-24);">
+            <div class="section-title">👥 User Management</div>
+
+            <div class="filter-bar">
+                <select>
+                    <option>All Users</option>
+                    <option>Premium Only</option>
+                    <option>Free Tier</option>
+                    <option>Suspended</option>
+                </select>
+                <input type="date">
+                <input type="text" placeholder="Search users..." style="flex: 1; min-width: 200px;">
+                <button class="btn btn-secondary">Filter</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Tier</th>
+                            <th>Join Date</th>
+                            <th>Cards</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="user-row">
+                                    <div class="user-avatar">JL</div>
+                                    <div>John Lawrence</div>
+                                </div>
+                            </td>
+                            <td>john.lawrence@email.com</td>
+                            <td><strong>Premium</strong></td>
+                            <td>Nov 10, 2024</td>
+                            <td>342</td>
+                            <td><span class="status-badge status-active">ACTIVE</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="user-row">
+                                    <div class="user-avatar">SJ</div>
+                                    <div>Sarah Johnson</div>
+                                </div>
+                            </td>
+                            <td>sarah.j@email.com</td>
+                            <td><strong>Free</strong></td>
+                            <td>Dec 1, 2024</td>
+                            <td>18</td>
+                            <td><span class="status-badge status-active">ACTIVE</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="user-row">
+                                    <div class="user-avatar">MC</div>
+                                    <div>Mike Chen</div>
+                                </div>
+                            </td>
+                            <td>mike.chen@email.com</td>
+                            <td><strong>Premium</strong></td>
+                            <td>Oct 15, 2024</td>
+                            <td>567</td>
+                            <td><span class="status-badge status-inactive">SUSPENDED</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="user-row">
+                                    <div class="user-avatar">RP</div>
+                                    <div>Rachel Park</div>
+                                </div>
+                            </td>
+                            <td>rachel.p@email.com</td>
+                            <td><strong>Free</strong></td>
+                            <td>Nov 25, 2024</td>
+                            <td>45</td>
+                            <td><span class="status-badge status-pending">PENDING EMAIL</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Card Database Management -->
+        <div class="card-section">
+            <div class="section-title">🎴 Card Database Management</div>
+
+            <div class="filter-bar">
+                <select>
+                    <option>All Cards</option>
+                    <option>Flagged</option>
+                    <option>Duplicates</option>
+                    <option>Needs Review</option>
+                </select>
+                <input type="text" placeholder="Search cards..." style="flex: 1; min-width: 200px;">
+                <button class="btn btn-secondary">Filter</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Card Name</th>
+                            <th>Type</th>
+                            <th>Appearances</th>
+                            <th>Last Updated</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1952 Mickey Mantle</td>
+                            <td>Baseball</td>
+                            <td>2,841</td>
+                            <td>Dec 3, 2024</td>
+                            <td><span class="status-badge status-active">ACTIVE</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Charizard Holographic 1st Ed</td>
+                            <td>Pokémon</td>
+                            <td>1,245</td>
+                            <td>Dec 1, 2024</td>
+                            <td><span class="status-badge status-active">ACTIVE</span></td>
+                            <td>
+                                <button class="action-btn action-view">View</button>
+                                <button class="action-btn action-edit">Edit</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>PSA 10 Baseball Card [DUP]</td>
+                            <td>Baseball</td>
+                            <td>8</td>
+                            <td>Nov 20, 2024</td>
+                            <td><span class="status-badge" style="background-color: #fee2e2; color: #991b1b;">FLAGGED</span></td>
+                            <td>
+                                <button class="action-btn action-view">Review</button>
+                                <button class="action-btn action-delete">Remove</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Admin dashboard initialized');
+        // TODO: Implement admin functions
+    </script>
+</body>
+</html>

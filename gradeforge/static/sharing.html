@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GradeForge Collection Sharing - Share your card collection with others">
+    <meta name="theme-color" content="#6366f1">
+    <title>Collection Sharing - GradeForge</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-16) var(--space-24);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .btn {
+            padding: var(--space-10) var(--space-16);
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-border);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .card-section {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--space-24);
+        }
+
+        .section-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+            padding-bottom: var(--space-12);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .share-method {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+        }
+
+        .share-icon {
+            font-size: 32px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .share-content {
+            flex: 1;
+        }
+
+        .share-label {
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        .share-desc {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-8);
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: var(--space-8);
+            align-items: center;
+            margin-top: var(--space-12);
+        }
+
+        .share-link {
+            flex: 1;
+            padding: var(--space-8) var(--space-12);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: var(--font-size-xs);
+            color: var(--color-text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-btn {
+            padding: var(--space-8) var(--space-12);
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+
+        .copy-btn:hover {
+            background-color: #4f46e5;
+        }
+
+        .share-permissions {
+            margin-top: var(--space-16);
+            padding-top: var(--space-16);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            margin-bottom: var(--space-12);
+        }
+
+        .permission-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .permission-label {
+            font-size: var(--font-size-sm);
+        }
+
+        .shared-collection-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+        }
+
+        .shared-collection-item {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shared-info {
+            flex: 1;
+        }
+
+        .shared-name {
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        .shared-meta {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            display: flex;
+            gap: var(--space-12);
+        }
+
+        .shared-actions {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .user-share-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+        }
+
+        .user-share-item {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        .user-email {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .link-settings {
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-16);
+            margin-top: var(--space-16);
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-12);
+            padding-bottom: var(--space-12);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .settings-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+        }
+
+        .setting-value {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .toggle-switch {
+            width: 48px;
+            height: 28px;
+            background-color: var(--color-border);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: var(--color-primary);
+        }
+
+        .toggle-slider {
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 22px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-12);
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+        }
+
+        .empty-text {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-16);
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-16);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: var(--space-12);
+                text-align: center;
+            }
+
+            .share-method {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .share-link-container {
+                flex-direction: column;
+            }
+
+            .shared-collection-item,
+            .user-share-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .shared-actions,
+            .user-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .shared-actions button,
+            .user-actions button {
+                width: 100%;
+            }
+
+            .settings-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-12);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>🔗 Collection Sharing</h1>
+                <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">Share your collection with friends and colleagues</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Share Your Collection Section -->
+        <div class="content-grid">
+            <div class="card-section">
+                <div class="section-title">📤 Share Your Collection</div>
+
+                <div class="share-method">
+                    <div class="share-icon">🔗</div>
+                    <div class="share-content">
+                        <div class="share-label">Public Link</div>
+                        <div class="share-desc">Anyone with this link can view your collection (read-only)</div>
+                        <div class="share-link-container">
+                            <input type="text" class="share-link" value="gradeforge.dev/collection/jlawrence-public" readonly>
+                            <button class="copy-btn" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <div class="share-permissions">
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm1" checked>
+                                <label for="perm1" class="permission-label">View cards and grades</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm2" checked>
+                                <label for="perm2" class="permission-label">View estimated values</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm3">
+                                <label for="perm3" class="permission-label">View market trends</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="share-method">
+                    <div class="share-icon">👥</div>
+                    <div class="share-content">
+                        <div class="share-label">Share with Users</div>
+                        <div class="share-desc">Invite specific GradeForge users to view your collection</div>
+                        <div class="share-link-container" style="margin-top: 12px;">
+                            <input type="text" placeholder="Enter email address" style="flex: 1; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; font-size: var(--font-size-sm);">
+                            <button class="btn btn-primary">Invite</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="link-settings">
+                    <div class="settings-row">
+                        <div>
+                            <div class="setting-label">Link Status</div>
+                            <div class="setting-value">Active • 42 views this month</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="setting-label">Regenerate Link</div>
+                            <div class="setting-value">Create a new sharing link</div>
+                        </div>
+                        <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Regenerate</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shared Collections Section -->
+            <div class="card-section">
+                <div class="section-title">👀 Viewing Others' Collections</div>
+
+                <div class="shared-collection-list">
+                    <div class="shared-collection-item">
+                        <div class="shared-info">
+                            <div class="shared-name">🏀 Jordan Basketball Cards</div>
+                            <div class="shared-meta">
+                                <span>Shared by: michael_j</span>
+                                <span>245 cards</span>
+                                <span>Shared Dec 1</span>
+                            </div>
+                        </div>
+                        <div class="shared-actions">
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">View</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Remove</button>
+                        </div>
+                    </div>
+
+                    <div class="shared-collection-item">
+                        <div class="shared-info">
+                            <div class="shared-name">🎴 Vintage Card Collection</div>
+                            <div class="shared-meta">
+                                <span>Shared by: collector_99</span>
+                                <span>512 cards</span>
+                                <span>Shared Nov 15</span>
+                            </div>
+                        </div>
+                        <div class="shared-actions">
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">View</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Remove</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: var(--space-20); padding-top: var(--space-20); border-top: 1px solid var(--color-border);">
+                    <div class="setting-label">Link Access</div>
+                    <div class="share-link-container" style="margin-top: 12px;">
+                        <input type="text" placeholder="Paste collection sharing link here..." style="flex: 1; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; font-size: var(--font-size-sm);">
+                        <button class="btn btn-primary">Join</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Shares Section -->
+        <div class="card-section">
+            <div class="section-title">👤 Active Shares with Users</div>
+
+            <div class="user-share-list">
+                <div class="user-share-item">
+                    <div class="user-info">
+                        <div class="user-avatar">SJ</div>
+                        <div class="user-details">
+                            <div class="user-name">Sarah Johnson</div>
+                            <div class="user-email">sarah.j@email.com</div>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Edit Permissions</button>
+                        <button class="btn btn-danger" style="font-size: 12px; padding: 6px 12px;">Revoke</button>
+                    </div>
+                </div>
+
+                <div class="user-share-item">
+                    <div class="user-info">
+                        <div class="user-avatar">MC</div>
+                        <div class="user-details">
+                            <div class="user-name">Mike Chen</div>
+                            <div class="user-email">mike.chen@email.com</div>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Edit Permissions</button>
+                        <button class="btn btn-danger" style="font-size: 12px; padding: 6px 12px;">Revoke</button>
+                    </div>
+                </div>
+
+                <div class="user-share-item">
+                    <div class="user-info">
+                        <div class="user-avatar">RP</div>
+                        <div class="user-details">
+                            <div class="user-name">Rachel Park</div>
+                            <div class="user-email">rachel.p@email.com</div>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">Edit Permissions</button>
+                        <button class="btn btn-danger" style="font-size: 12px; padding: 6px 12px;">Revoke</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card-section" style="margin-top: var(--space-24);">
+            <div class="section-title">📋 Recent Sharing Activity</div>
+
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: var(--color-background); border-bottom: 2px solid var(--color-border);">
+                        <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 14px;">Action</th>
+                        <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 14px;">User/Link</th>
+                        <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 14px;">Date</th>
+                        <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 14px;">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid var(--color-border);">
+                        <td style="padding: 12px 16px; font-size: 14px;">👁️ Viewed</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">Public Link</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">Today 2:30 PM</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">1 view</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--color-border);">
+                        <td style="padding: 12px 16px; font-size: 14px;">✅ Shared</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">sarah.j@email.com</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">Dec 1 10:15 AM</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">View only access</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--color-border);">
+                        <td style="padding: 12px 16px; font-size: 14px;">👁️ Viewed</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">Public Link</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">Nov 30 5:45 PM</td>
+                        <td style="padding: 12px 16px; font-size: 14px;">5 views</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function copyToClipboard(btn) {
+            const link = btn.previousElementSibling;
+            navigator.clipboard.writeText(link.value).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
