@@ -32,8 +32,8 @@ from .market_intelligence import (
     get_psa_benchmark, calculate_portfolio_metrics
 )
 from .photo_validation import validate_photo
-from .services.global import CurrencyService, I18nService, ComplianceService, GeoService, TaxService
-from .services.global.compliance_service import ConsentRecord
+from .services.expansion import CurrencyService, I18nService, ComplianceService, GeoService, TaxService
+from .services.expansion.compliance_service import ConsentRecord
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
