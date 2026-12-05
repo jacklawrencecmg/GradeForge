@@ -470,10 +470,10 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     # Currency endpoints
     @app.get("/api/v3/currencies")
-    async def get_currencies():
+    def get_currencies():
         """Get all supported currencies with real-time rates."""
         try:
-            currencies = await currency_service.get_supported_currencies()
+            currencies = currency_service.get_supported_currencies()
             return {
                 "data": currencies,
                 "meta": {
@@ -487,14 +487,14 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to get currencies")
 
     @app.get("/api/v3/currencies/convert")
-    async def convert_currency(amount: float, from_currency: str, to_currency: str):
+    def convert_currency(amount: float, from_currency: str, to_currency: str):
         """Convert amount between currencies."""
         try:
             if not amount or not from_currency or not to_currency:
                 raise HTTPException(400, "Missing amount, from, or to parameter")
 
-            converted = await currency_service.convert(amount, from_currency, to_currency)
-            formatted = await currency_service.format_currency(converted, to_currency)
+            converted = currency_service.convert(amount, from_currency, to_currency)
+            formatted = currency_service.format_currency(converted, to_currency)
 
             return {
                 "data": {
@@ -511,10 +511,10 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     # Geolocation endpoints
     @app.get("/api/v3/regions")
-    async def get_regions():
+    def get_regions():
         """Get supported regions/countries."""
         try:
-            regions = await geo_service.get_supported_regions()
+            regions = geo_service.get_supported_regions()
             return {
                 "data": regions,
                 "meta": {
@@ -528,11 +528,11 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to get regions")
 
     @app.get("/api/v3/geo/location")
-    async def get_location(request: Request):
+    def get_location(request: Request):
         """Get user's geolocation from IP."""
         try:
             ip_address = request.client.host if request.client else "0.0.0.0"
-            location = await geo_service.get_location_from_ip(ip_address)
+            location = geo_service.get_location_from_ip(ip_address)
 
             return {
                 "data": location.to_dict(),
@@ -544,13 +544,13 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     # i18n endpoints
     @app.get("/api/v3/translations")
-    async def get_translations(language: str):
+    def get_translations(language: str):
         """Get translations for language."""
         try:
             if not language:
                 raise HTTPException(400, "Missing language parameter")
 
-            translations = await i18n_service.get_translations_by_language(language)
+            translations = i18n_service.get_translations_by_language(language)
 
             return {
                 "data": translations,
@@ -566,13 +566,13 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     # Tax calculation endpoints
     @app.get("/api/v3/tax/calculate")
-    async def calculate_tax(amount: float, country: str, region: str = None):
+    def calculate_tax(amount: float, country: str, region: str = None):
         """Calculate tax for purchase."""
         try:
             if not amount or not country:
                 raise HTTPException(400, "Missing amount or country parameter")
 
-            tax_breakdown = await tax_service.format_tax_breakdown(amount, country, region)
+            tax_breakdown = tax_service.format_tax_breakdown(amount, country, region)
 
             return {
                 "data": tax_breakdown,
@@ -584,14 +584,14 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     # Compliance endpoints
     @app.get("/api/v3/compliance/requirements")
-    async def get_compliance_requirements(country: str):
+    def get_compliance_requirements(country: str):
         """Get compliance requirements for country."""
         try:
             if not country:
                 raise HTTPException(400, "Missing country parameter")
 
-            requirements = await compliance_service.get_compliance_requirements(country)
-            report = await compliance_service.get_compliance_report(country)
+            requirements = compliance_service.get_compliance_requirements(country)
+            report = compliance_service.get_compliance_report(country)
 
             return {
                 "data": {
@@ -615,7 +615,7 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to get compliance requirements")
 
     @app.post("/api/v3/compliance/consent")
-    async def record_consent(request: Request, body: ConsentRequest):
+    def record_consent(request: Request, body: ConsentRequest):
         """Record user consent."""
         try:
             if not body.consent_type or body.granted is None or not body.country:
@@ -633,7 +633,7 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
                 country=body.country
             )
 
-            await compliance_service.record_consent(consent)
+            compliance_service.record_consent(consent)
 
             return {
                 "data": {"recorded": True},
@@ -644,11 +644,11 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to record consent")
 
     @app.post("/api/v3/compliance/data-export")
-    async def export_data(request: Request):
+    def export_data(request: Request):
         """Export user data (GDPR data portability)."""
         try:
             user_id = request.client.host if request.client else "anonymous"
-            user_data = await compliance_service.export_user_data(user_id)
+            user_data = compliance_service.export_user_data(user_id)
 
             return {
                 "data": user_data,
@@ -659,11 +659,11 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to export user data")
 
     @app.delete("/api/v3/compliance/data-delete")
-    async def delete_data(request: Request):
+    def delete_data(request: Request):
         """Delete user data (GDPR right to be forgotten)."""
         try:
             user_id = request.client.host if request.client else "anonymous"
-            await compliance_service.delete_user_data(user_id)
+            compliance_service.delete_user_data(user_id)
 
             return {
                 "data": {"deleted": True},
@@ -674,7 +674,7 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             raise HTTPException(500, "Failed to delete user data")
 
     @app.get("/api/v3/global/health")
-    async def global_health():
+    def global_health():
         """Global services health check."""
         try:
             return {

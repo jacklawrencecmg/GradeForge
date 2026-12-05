@@ -105,7 +105,7 @@ class I18nService:
         translations = self.TRANSLATIONS.get(language, {})
         return translations.get(key, key)
 
-    async def get_translations_by_language(self, language: str) -> Dict[str, str]:
+    def get_translations_by_language(self, language: str) -> Dict[str, str]:
         """Get all translations for a language."""
         if language not in self.TRANSLATIONS:
             language = "en"  # Fallback to English
@@ -118,7 +118,7 @@ class I18nService:
             return False
         return self.SUPPORTED_LANGUAGES[language]["rtl"]
 
-    async def get_supported_languages(self) -> List[Dict]:
+    def get_supported_languages(self) -> List[Dict]:
         """Get all supported languages."""
         languages = []
         for code, info in self.SUPPORTED_LANGUAGES.items():
@@ -130,7 +130,7 @@ class I18nService:
             })
         return languages
 
-    async def format_date(self, date_str: str, language: str) -> str:
+    def format_date(self, date_str: str, language: str) -> str:
         """Format date according to language/locale."""
         try:
             date_obj = datetime.fromisoformat(date_str)
@@ -149,7 +149,7 @@ class I18nService:
         else:
             return date_obj.strftime("%Y-%m-%d")
 
-    async def format_time(self, time_str: str, language: str) -> str:
+    def format_time(self, time_str: str, language: str) -> str:
         """Format time according to language/locale."""
         try:
             time_obj = datetime.fromisoformat(time_str)
@@ -162,7 +162,7 @@ class I18nService:
         else:
             return time_obj.strftime("%H:%M")
 
-    async def format_number(self, number: float, language: str, decimals: int = 2) -> str:
+    def format_number(self, number: float, language: str, decimals: int = 2) -> str:
         """Format number according to language/locale."""
         # Different locales use different decimal separators and thousand separators
         if language in ("de", "fr", "es", "it", "pt"):
@@ -172,13 +172,13 @@ class I18nService:
             # US format: 1,234.56
             return f"{number:,.{decimals}f}"
 
-    async def get_language_name(self, language_code: str) -> str:
+    def get_language_name(self, language_code: str) -> str:
         """Get display name for a language."""
         if language_code not in self.SUPPORTED_LANGUAGES:
             return language_code
         return self.SUPPORTED_LANGUAGES[language_code]["name"]
 
-    async def detect_language(self, accept_language_header: str) -> str:
+    def detect_language(self, accept_language_header: str) -> str:
         """Detect language from Accept-Language header."""
         if not accept_language_header:
             return "en"
@@ -211,7 +211,7 @@ class I18nService:
 
         return "en"  # Default to English
 
-    async def add_translation(self, language: str, key: str, value: str) -> bool:
+    def add_translation(self, language: str, key: str, value: str) -> bool:
         """Add or update a translation."""
         if language not in self.TRANSLATIONS:
             self.TRANSLATIONS[language] = {}

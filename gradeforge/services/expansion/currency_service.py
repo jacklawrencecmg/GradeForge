@@ -70,7 +70,7 @@ class CurrencyService:
             })
         return currencies
 
-    async def convert(self, amount: float, from_currency: str, to_currency: str) -> float:
+    def convert(self, amount: float, from_currency: str, to_currency: str) -> float:
         """Convert amount between currencies."""
         if from_currency not in self.EXCHANGE_RATES:
             raise ValueError(f"Unsupported currency: {from_currency}")
@@ -95,7 +95,7 @@ class CurrencyService:
         to_rate = self.EXCHANGE_RATES[to_currency]
         return to_rate / from_rate
 
-    async def format_currency(self, amount: float, currency_code: str) -> str:
+    def format_currency(self, amount: float, currency_code: str) -> str:
         """Format amount with currency symbol and proper decimals."""
         if currency_code not in self.SUPPORTED_CURRENCIES:
             raise ValueError(f"Unsupported currency: {currency_code}")
@@ -107,7 +107,7 @@ class CurrencyService:
         formatted_amount = f"{amount:,.{decimals}f}"
         return f"{symbol}{formatted_amount}"
 
-    async def get_currency_info(self, currency_code: str) -> Dict:
+    def get_currency_info(self, currency_code: str) -> Dict:
         """Get detailed info about a currency."""
         if currency_code not in self.SUPPORTED_CURRENCIES:
             raise ValueError(f"Unsupported currency: {currency_code}")
@@ -122,7 +122,7 @@ class CurrencyService:
             "last_updated": self.last_update.isoformat(),
         }
 
-    async def get_default_currency_by_country(self, country_code: str) -> str:
+    def get_default_currency_by_country(self, country_code: str) -> str:
         """Get default currency for a country."""
         country_currencies = {
             "US": "USD", "CA": "CAD", "GB": "GBP", "DE": "EUR", "FR": "EUR",
