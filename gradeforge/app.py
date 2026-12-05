@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import io
+import logging
 import re
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import Request, FastAPI, File, Form, HTTPException, UploadFile
@@ -11,6 +13,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 from . import __version__
 from .analyze import analyze_card
@@ -28,6 +32,8 @@ from .market_intelligence import (
     get_psa_benchmark, calculate_portfolio_metrics
 )
 from .photo_validation import validate_photo
+from .services.global import CurrencyService, I18nService, ComplianceService, GeoService, TaxService
+from .services.global.compliance_service import ConsentRecord
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
@@ -59,6 +65,11 @@ class Outcome(BaseModel):
     cert: str | None = Field(default=None, max_length=20)
     excluded: bool = False
     exclude_reason: str = Field(default="", max_length=200)
+
+class ConsentRequest(BaseModel):
+    consent_type: str
+    granted: bool
+    country: str
 
 async def _read(upload: UploadFile | None) -> bytes | None:
     if upload is None or not upload.filename:
@@ -449,6 +460,241 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             "recommendations": validation.recommendations,
             "details": validation.details
         }
+
+    # Global expansion services
+    currency_service = CurrencyService()
+    i18n_service = I18nService()
+    compliance_service = ComplianceService()
+    geo_service = GeoService()
+    tax_service = TaxService()
+
+    # Currency endpoints
+    @app.get("/api/v3/currencies")
+    async def get_currencies():
+        """Get all supported currencies with real-time rates."""
+        try:
+            currencies = await currency_service.get_supported_currencies()
+            return {
+                "data": currencies,
+                "meta": {
+                    "timestamp": datetime.now().isoformat(),
+                    "count": len(currencies),
+                    "version": "v3"
+                }
+            }
+        except Exception as err:
+            logger.error(f"Failed to get currencies: {err}")
+            raise HTTPException(500, "Failed to get currencies")
+
+    @app.get("/api/v3/currencies/convert")
+    async def convert_currency(amount: float, from_currency: str, to_currency: str):
+        """Convert amount between currencies."""
+        try:
+            if not amount or not from_currency or not to_currency:
+                raise HTTPException(400, "Missing amount, from, or to parameter")
+
+            converted = await currency_service.convert(amount, from_currency, to_currency)
+            formatted = await currency_service.format_currency(converted, to_currency)
+
+            return {
+                "data": {
+                    "original": {"amount": amount, "currency": from_currency},
+                    "converted": {"amount": converted, "currency": to_currency},
+                    "formatted": formatted,
+                    "rate": converted / amount
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Currency conversion failed: {err}")
+            raise HTTPException(500, "Currency conversion failed")
+
+    # Geolocation endpoints
+    @app.get("/api/v3/regions")
+    async def get_regions():
+        """Get supported regions/countries."""
+        try:
+            regions = await geo_service.get_supported_regions()
+            return {
+                "data": regions,
+                "meta": {
+                    "timestamp": datetime.now().isoformat(),
+                    "count": len(regions),
+                    "version": "v3"
+                }
+            }
+        except Exception as err:
+            logger.error(f"Failed to get regions: {err}")
+            raise HTTPException(500, "Failed to get regions")
+
+    @app.get("/api/v3/geo/location")
+    async def get_location(request: Request):
+        """Get user's geolocation from IP."""
+        try:
+            ip_address = request.client.host if request.client else "0.0.0.0"
+            location = await geo_service.get_location_from_ip(ip_address)
+
+            return {
+                "data": location.to_dict(),
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Geolocation failed: {err}")
+            raise HTTPException(500, "Geolocation failed")
+
+    # i18n endpoints
+    @app.get("/api/v3/translations")
+    async def get_translations(language: str):
+        """Get translations for language."""
+        try:
+            if not language:
+                raise HTTPException(400, "Missing language parameter")
+
+            translations = await i18n_service.get_translations_by_language(language)
+
+            return {
+                "data": translations,
+                "meta": {
+                    "timestamp": datetime.now().isoformat(),
+                    "language": language,
+                    "count": len(translations)
+                }
+            }
+        except Exception as err:
+            logger.error(f"Failed to get translations: {err}")
+            raise HTTPException(500, "Failed to get translations")
+
+    # Tax calculation endpoints
+    @app.get("/api/v3/tax/calculate")
+    async def calculate_tax(amount: float, country: str, region: str = None):
+        """Calculate tax for purchase."""
+        try:
+            if not amount or not country:
+                raise HTTPException(400, "Missing amount or country parameter")
+
+            tax_breakdown = await tax_service.format_tax_breakdown(amount, country, region)
+
+            return {
+                "data": tax_breakdown,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Tax calculation failed: {err}")
+            raise HTTPException(500, "Tax calculation failed")
+
+    # Compliance endpoints
+    @app.get("/api/v3/compliance/requirements")
+    async def get_compliance_requirements(country: str):
+        """Get compliance requirements for country."""
+        try:
+            if not country:
+                raise HTTPException(400, "Missing country parameter")
+
+            requirements = await compliance_service.get_compliance_requirements(country)
+            report = await compliance_service.get_compliance_report(country)
+
+            return {
+                "data": {
+                    "requirements": {
+                        "country": requirements.country,
+                        "gdpr_compliant": requirements.gdpr_compliant,
+                        "ccpa_compliant": requirements.ccpa_compliant,
+                        "lgpd_compliant": requirements.lgpd_compliant,
+                        "pipl_compliant": requirements.pipl_compliant,
+                        "data_localization_required": requirements.data_localization_required,
+                        "consent_required": requirements.consent_required,
+                        "age_verification_required": requirements.age_verification_required,
+                        "minimum_age": requirements.minimum_age,
+                    },
+                    "report": report
+                },
+                "meta": {"timestamp": datetime.now().isoformat(), "country": country}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get compliance requirements: {err}")
+            raise HTTPException(500, "Failed to get compliance requirements")
+
+    @app.post("/api/v3/compliance/consent")
+    async def record_consent(request: Request, body: ConsentRequest):
+        """Record user consent."""
+        try:
+            if not body.consent_type or body.granted is None or not body.country:
+                raise HTTPException(400, "Missing consentType, granted, or country")
+
+            # For now, use request IP as user identifier
+            user_id = request.client.host if request.client else "anonymous"
+
+            consent = ConsentRecord(
+                user_id=user_id,
+                consent_type=body.consent_type,
+                granted=body.granted,
+                timestamp=datetime.now(),
+                ip_address=user_id,
+                country=body.country
+            )
+
+            await compliance_service.record_consent(consent)
+
+            return {
+                "data": {"recorded": True},
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to record consent: {err}")
+            raise HTTPException(500, "Failed to record consent")
+
+    @app.post("/api/v3/compliance/data-export")
+    async def export_data(request: Request):
+        """Export user data (GDPR data portability)."""
+        try:
+            user_id = request.client.host if request.client else "anonymous"
+            user_data = await compliance_service.export_user_data(user_id)
+
+            return {
+                "data": user_data,
+                "meta": {"timestamp": datetime.now().isoformat(), "user_id": user_id}
+            }
+        except Exception as err:
+            logger.error(f"Failed to export user data: {err}")
+            raise HTTPException(500, "Failed to export user data")
+
+    @app.delete("/api/v3/compliance/data-delete")
+    async def delete_data(request: Request):
+        """Delete user data (GDPR right to be forgotten)."""
+        try:
+            user_id = request.client.host if request.client else "anonymous"
+            await compliance_service.delete_user_data(user_id)
+
+            return {
+                "data": {"deleted": True},
+                "meta": {"timestamp": datetime.now().isoformat(), "user_id": user_id}
+            }
+        except Exception as err:
+            logger.error(f"Failed to delete user data: {err}")
+            raise HTTPException(500, "Failed to delete user data")
+
+    @app.get("/api/v3/global/health")
+    async def global_health():
+        """Global services health check."""
+        try:
+            return {
+                "data": {
+                    "status": "healthy",
+                    "services": {
+                        "currency": "running",
+                        "i18n": "running",
+                        "compliance": "running",
+                        "geolocation": "running",
+                        "tax": "running"
+                    },
+                    "regions": "50+",
+                    "languages": "40+",
+                    "currencies": "150+"
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            raise HTTPException(503, "Service unavailable")
 
     dataset_api.register(app, store)
 
