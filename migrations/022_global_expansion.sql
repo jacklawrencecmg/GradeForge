@@ -207,7 +207,7 @@ INSERT INTO global.regions (country_code, country_name, currency_code, primary_l
 ('BR', 'Brazil', 'BRL', 'pt', 'America/Sao_Paulo', TRUE)
 ON CONFLICT (country_code) DO NOTHING;
 
-INSERT INTO global.compliance_requirements (country_code, gdpr_compliant, ccpa_compliant, gdpr_compliant, minimum_age) VALUES
+INSERT INTO global.compliance_requirements (country_code, gdpr_compliant, ccpa_compliant, lgpd_compliant, minimum_age) VALUES
 ('US', FALSE, TRUE, FALSE, 13),
 ('CA', TRUE, FALSE, FALSE, 13),
 ('GB', TRUE, FALSE, FALSE, 16),
