@@ -32,6 +32,13 @@
   --color-border-strong: #DADDEA;
   --color-footer-bg: #0F1220;
 
+  /* ---- COLOR TOKENS: Alias variables for compatibility ---- */
+  --color-primary: #299AD0; /* Cyan blue - primary action color */
+  --color-text: #0F1220; /* Alias for text-heading */
+  --color-surface: #FFFFFF; /* Alias for white surfaces */
+  --color-surface-secondary: #EEF1F7; /* Alias for secondary bg */
+  --color-border: #E3E6EE; /* Alias for standard border */
+
   /* ---- COLOR TOKENS: Accents (Holographic palette) ---- */
   --color-emerald: #0B8A6C;
   --color-teal: #0FA182;
@@ -53,6 +60,11 @@
   --gradient-hover: linear-gradient(135deg, #0B8A6C 0%, #0FA182 100%);
   --gradient-mint: linear-gradient(135deg, #5ABF9E 0%, #DDF5EE 100%);
 
+  /* ---- GRADIENT: Aliases for compatibility ---- */
+  --gradient-start: #0B8A6C; /* Emerald start color */
+  --gradient-end: #DF6BAD; /* Pink end color */
+  --gradient-primary: linear-gradient(135deg, #299AD0, #538BED); /* Cyan to blue */
+
   /* ---- TYPOGRAPHY: Font Families ---- */
   --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -70,6 +82,16 @@
   --text-5xl: 3rem; /* 48px */
   --text-6xl: 3.75rem; /* 60px */
   --text-7xl: 4.5rem; /* 72px */
+
+  /* ---- TYPOGRAPHY: Sizes (Alias variables for compatibility) ---- */
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-base: 1rem; /* 16px */
+  --font-size-md: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-size-3xl: 1.875rem; /* 30px */
 
   /* ---- TYPOGRAPHY: Weights ---- */
   --font-weight-normal: 400;
@@ -103,6 +125,9 @@
   --space-12: 3rem; /* 48px */
   --space-16: 4rem; /* 64px */
   --space-20: 5rem; /* 80px */
+  --space-24: 6rem; /* 96px */
+  --space-32: 8rem; /* 128px */
+  --space-48: 12rem; /* 192px */
 
   /* ---- BORDER RADIUS ---- */
   --radius-sm: 8px;
