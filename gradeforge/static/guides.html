@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Guides - GradeForge Card Grading Academy</title>
+  <meta name="description" content="Comprehensive guides on card grading, centering analysis, PSA standards, market trends, and ROI optimization.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .guides-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-32);
+    }
+
+    .guides-header {
+      text-align: center;
+      margin-bottom: var(--space-48);
+    }
+
+    .guides-header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 var(--space-16) 0;
+    }
+
+    .guides-header p {
+      font-size: var(--font-size-lg);
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .category-filter {
+      display: flex;
+      gap: var(--space-12);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-48);
+    }
+
+    .filter-btn {
+      padding: var(--space-12) var(--space-20);
+      border: 2px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-md);
+      background: rgba(76, 194, 255, 0.05);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      font-size: var(--font-size-sm);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.15);
+      color: var(--color-primary);
+    }
+
+    .guides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-24);
+      margin-bottom: var(--space-48);
+    }
+
+    .guide-card {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-card:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(76, 194, 255, 0.1);
+    }
+
+    .guide-header {
+      height: 180px;
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+    }
+
+    .guide-content {
+      padding: var(--space-24);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-category {
+      display: inline-block;
+      padding: var(--space-6) var(--space-12);
+      background: rgba(76, 194, 255, 0.1);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      color: var(--color-primary);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-12);
+      width: fit-content;
+    }
+
+    .guide-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-12);
+      line-height: 1.4;
+    }
+
+    .guide-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-16);
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    .guide-meta {
+      display: flex;
+      gap: var(--space-16);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      padding-top: var(--space-16);
+      border-top: 1px solid rgba(76, 194, 255, 0.1);
+    }
+
+    .guide-link {
+      display: inline-block;
+      margin-top: var(--space-16);
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .guide-link:hover {
+      gap: var(--space-8);
+    }
+
+    .featured-guides {
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      margin-bottom: var(--space-48);
+    }
+
+    .featured-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: var(--space-24);
+      color: var(--color-primary);
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-24);
+    }
+
+    .featured-item {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-24);
+      text-align: center;
+    }
+
+    .featured-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--space-16);
+    }
+
+    .featured-item-title {
+      font-weight: 600;
+      margin-bottom: var(--space-12);
+    }
+
+    .featured-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .cta-section {
+      background: linear-gradient(135deg, var(--color-primary), #64b5f6);
+      border-radius: var(--radius-lg);
+      padding: var(--space-48) var(--space-32);
+      text-align: center;
+      color: white;
+      margin-bottom: var(--space-48);
+    }
+
+    .cta-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: var(--space-16);
+    }
+
+    .cta-desc {
+      font-size: var(--font-size-md);
+      margin-bottom: var(--space-24);
+      opacity: 0.95;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: var(--space-16) var(--space-32);
+      background: white;
+      color: var(--color-primary);
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: var(--font-size-md);
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .guides-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .category-filter {
+        margin-bottom: var(--space-32);
+      }
+
+      .cta-section {
+        padding: var(--space-32) var(--space-16);
+      }
+
+      .cta-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/#tools" class="nav-link">Tools</a>
+          <a href="/guides.html" class="nav-link active">Guides</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="window.location='/'">Back Home</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="guides-container">
+    <div class="guides-header">
+      <h1>GradeForge Academy</h1>
+      <p>Master the art of card grading with our comprehensive learning guides and resources</p>
+    </div>
+
+    <!-- Featured Guides -->
+    <section class="featured-guides">
+      <div class="featured-title">🌟 Start Here</div>
+      <div class="featured-grid">
+        <div class="featured-item">
+          <div class="featured-icon">📖</div>
+          <div class="featured-item-title">Card Grading 101</div>
+          <div class="featured-desc">Complete beginner's guide to understanding PSA grading standards and when to submit your cards</div>
+        </div>
+        <div class="featured-item">
+          <div class="featured-icon">🎯</div>
+          <div class="featured-item-title">Centering Mastery</div>
+          <div class="featured-desc">Deep dive into centering ratios, PSA thresholds, and measurement techniques for accurate analysis</div>
+        </div>
+        <div class="featured-item">
+          <div class="featured-icon">💰</div>
+          <div class="featured-item-title">Maximize Your ROI</div>
+          <div class="featured-desc">Strategic approach to card selection, grading service choice, and profitability optimization</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+      <button class="filter-btn active" onclick="filterGuides('all')">All Guides</button>
+      <button class="filter-btn" onclick="filterGuides('beginner')">Beginner</button>
+      <button class="filter-btn" onclick="filterGuides('intermediate')">Intermediate</button>
+      <button class="filter-btn" onclick="filterGuides('advanced')">Advanced</button>
+      <button class="filter-btn" onclick="filterGuides('market')">Market & ROI</button>
+      <button class="filter-btn" onclick="filterGuides('tools')">Tools & Calculators</button>
+    </div>
+
+    <!-- Guides Grid -->
+    <div class="guides-grid" id="guidesGrid">
+      <!-- Beginner Guides -->
+      <div class="guide-card" data-category="beginner">
+        <div class="guide-header">📖</div>
+        <div class="guide-content">
+          <span class="guide-category">Beginner</span>
+          <h3 class="guide-title">Getting Started with Card Grading</h3>
+          <p class="guide-desc">Learn the fundamentals of card grading, PSA standards, the grading process, and when it makes sense to submit your cards for professional evaluation.</p>
+          <div class="guide-meta">
+            <span>⏱️ 8 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="beginner">
+        <div class="guide-header">🎓</div>
+        <div class="guide-content">
+          <span class="guide-category">Beginner</span>
+          <h3 class="guide-title">PSA Grade Scale Explained</h3>
+          <p class="guide-desc">Complete breakdown of PSA's 1-10 grade scale, what each grade means, visual examples, and market value implications for every grade level.</p>
+          <div class="guide-meta">
+            <span>⏱️ 10 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="beginner">
+        <div class="guide-header">📸</div>
+        <div class="guide-content">
+          <span class="guide-category">Beginner</span>
+          <h3 class="guide-title">Taking the Perfect Card Photo</h3>
+          <p class="guide-desc">Step-by-step guide to photographing cards for grading submission or analysis, including lighting, angles, focus, and common mistakes to avoid.</p>
+          <div class="guide-meta">
+            <span>⏱️ 6 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <!-- Intermediate Guides -->
+      <div class="guide-card" data-category="intermediate">
+        <div class="guide-header">🎯</div>
+        <div class="guide-content">
+          <span class="guide-category">Intermediate</span>
+          <h3 class="guide-title">Mastering Centering Analysis</h3>
+          <p class="guide-desc">In-depth exploration of card centering, PSA's 60/40 to 50/50 standards, measurement techniques, and how centering affects grade projections.</p>
+          <div class="guide-meta">
+            <span>⏱️ 12 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="intermediate">
+        <div class="guide-header">✨</div>
+        <div class="guide-content">
+          <span class="guide-category">Intermediate</span>
+          <h3 class="guide-title">Surface Quality & Print Defects</h3>
+          <p class="guide-desc">Comprehensive guide to identifying surface issues, print spots, manufacturing defects, wear patterns, and how each affects your card's final grade.</p>
+          <div class="guide-meta">
+            <span>⏱️ 11 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="intermediate">
+        <div class="guide-header">📌</div>
+        <div class="guide-content">
+          <span class="guide-category">Intermediate</span>
+          <h3 class="guide-title">Corners, Edges & Overall Condition</h3>
+          <p class="guide-desc">Learn to evaluate corner wear, edge quality, creasing, and overall condition assessment. Understand how these components contribute to the final grade.</p>
+          <div class="guide-meta">
+            <span>⏱️ 10 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <!-- Advanced Guides -->
+      <div class="guide-card" data-category="advanced">
+        <div class="guide-header">🧠</div>
+        <div class="guide-content">
+          <span class="guide-category">Advanced</span>
+          <h3 class="guide-title">AI Model Ensemble for Grade Prediction</h3>
+          <p class="guide-desc">Technical deep-dive into how GradeForge's 4-model ensemble (YOLOv8, EfficientNet, Vision Transformer, Classical CV) votes on grade components for maximum accuracy.</p>
+          <div class="guide-meta">
+            <span>⏱️ 15 min read</span>
+            <span>📊 Difficulty: Hard</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="advanced">
+        <div class="guide-header">🔬</div>
+        <div class="guide-content">
+          <span class="guide-category">Advanced</span>
+          <h3 class="guide-title">Comparing Grading Services: PSA vs BGS vs SGC vs CGC</h3>
+          <p class="guide-desc">Expert analysis of the top grading services, their reputation, holder designs, market premiums, and when to choose each service for different card types.</p>
+          <div class="guide-meta">
+            <span>⏱️ 13 min read</span>
+            <span>📊 Difficulty: Hard</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="advanced">
+        <div class="guide-header">📊</div>
+        <div class="guide-content">
+          <span class="guide-category">Advanced</span>
+          <h3 class="guide-title">Vintage Card Grading Nuances</h3>
+          <p class="guide-desc">Special considerations for grading vintage cards, understanding card composition changes over decades, centering tolerances, and rarity premiums.</p>
+          <div class="guide-meta">
+            <span>⏱️ 14 min read</span>
+            <span>📊 Difficulty: Hard</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <!-- Market & ROI Guides -->
+      <div class="guide-card" data-category="market">
+        <div class="guide-header">💰</div>
+        <div class="guide-content">
+          <span class="guide-category">Market & ROI</span>
+          <h3 class="guide-title">Maximizing Your Card Collection Value</h3>
+          <p class="guide-desc">Strategic approach to card selection, identifying submission opportunities, timing the market, and optimizing ROI on grading investments.</p>
+          <div class="guide-meta">
+            <span>⏱️ 11 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="market">
+        <div class="guide-header">📈</div>
+        <div class="guide-content">
+          <span class="guide-category">Market & ROI</span>
+          <h3 class="guide-title">Market Trends & Price Tracking</h3>
+          <p class="guide-desc">Learn how to track card prices, understand market cycles, identify emerging opportunities, and make data-driven grading decisions based on market intel.</p>
+          <div class="guide-meta">
+            <span>⏱️ 10 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="market">
+        <div class="guide-header">🎲</div>
+        <div class="guide-content">
+          <span class="guide-category">Market & ROI</span>
+          <h3 class="guide-title">Risk Management in Card Grading</h3>
+          <p class="guide-desc">Navigate grading risk, understand downgrade probability, calculate worst-case scenarios, and build a balanced portfolio of cards to grade.</p>
+          <div class="guide-meta">
+            <span>⏱️ 12 min read</span>
+            <span>📊 Difficulty: Medium</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <!-- Tools Guides -->
+      <div class="guide-card" data-category="tools">
+        <div class="guide-header">📐</div>
+        <div class="guide-content">
+          <span class="guide-category">Tools & Calculators</span>
+          <h3 class="guide-title">Centering Calculator Masterclass</h3>
+          <p class="guide-desc">Complete guide to using GradeForge's centering calculator, measuring card dimensions accurately, and interpreting centering ratios for grade projection.</p>
+          <div class="guide-meta">
+            <span>⏱️ 7 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="tools">
+        <div class="guide-header">💲</div>
+        <div class="guide-content">
+          <span class="guide-category">Tools & Calculators</span>
+          <h3 class="guide-title">Profitability Calculator: Making Submission Decisions</h3>
+          <p class="guide-desc">Step-by-step walkthrough of the profitability calculator, factoring in all costs, and using ROI analysis to decide whether to grade a card.</p>
+          <div class="guide-meta">
+            <span>⏱️ 8 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+
+      <div class="guide-card" data-category="tools">
+        <div class="guide-header">🤖</div>
+        <div class="guide-content">
+          <span class="guide-category">Tools & Calculators</span>
+          <h3 class="guide-title">Using GradeForge AI Analysis Effectively</h3>
+          <p class="guide-desc">Best practices for uploading photos, interpreting confidence scores, understanding findings, and using AI projections to validate your grading decisions.</p>
+          <div class="guide-meta">
+            <span>⏱️ 9 min read</span>
+            <span>📊 Difficulty: Easy</span>
+          </div>
+          <a href="#" class="guide-link">Read Guide →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+      <h2 class="cta-title">Ready to Grade Your Cards?</h2>
+      <p class="cta-desc">Use our AI-powered grading analysis and calculators to make smarter submission decisions</p>
+      <button class="cta-btn" onclick="window.location='/grading-workflow.html'">Start AI Analysis</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/centering-calculator.html">Centering Calculator</a>
+          <a href="/profitability-calculator.html">Profitability Calculator</a>
+          <a href="/grading-workflow.html">AI Grading</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/guides.html">Guides</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Terms</a>
+          <a href="#">Privacy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. AI-powered card grading analysis.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    document.getElementById('menuToggle').addEventListener('click', function() {
+      document.getElementById('navMenu').classList.toggle('open');
+    });
+
+    function filterGuides(category) {
+      // Update active button
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Filter cards
+      const cards = document.querySelectorAll('.guide-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
