@@ -70,6 +70,9 @@ class AnalysisResultsDisplay {
           </div>
         </div>
 
+        <!-- CATEGORY SCORES BREAKDOWN -->
+        ${this.buildCategoryScoresSection(analysisResponse)}
+
         <!-- FINDINGS -->
         ${this.buildFindingsSection(analysisResponse)}
 
@@ -128,6 +131,83 @@ class AnalysisResultsDisplay {
         ${findingsCount > 0 ? findingsHtml : '<p class="no-findings">No significant findings</p>'}
       </div>
     `;
+  }
+
+  buildCategoryScoresSection(data) {
+    const assessment = data.assessment || {};
+    const characteristics = assessment.characteristics || [];
+
+    if (!characteristics.length) return '';
+
+    // Group characteristics by category and calculate scores
+    const categories = {};
+    const categoryLabels = {
+      'centering': 'Centering',
+      'corners': 'Corners',
+      'edges': 'Edges',
+      'surface': 'Surface',
+      'finish': 'Finish',
+      'print': 'Print Quality',
+      'eye_appeal': 'Eye Appeal'
+    };
+
+    characteristics.forEach(char => {
+      const group = char.group || 'other';
+      if (!categories[group]) {
+        categories[group] = [];
+      }
+      categories[group].push(char);
+    });
+
+    let scoresHtml = `
+      <div class="category-scores-section">
+        <h3>📊 Detailed Category Breakdown</h3>
+        <div class="scores-grid">
+    `;
+
+    // Calculate and display score for each category
+    Object.entries(categories).forEach(([categoryId, chars]) => {
+      if (!chars.length) return;
+
+      // Calculate average grade from characteristics
+      const grades = chars
+        .filter(c => c.grade_cap && Array.isArray(c.grade_cap))
+        .map(c => c.grade_cap[1]); // Use optimistic grade
+
+      const avgGrade = grades.length > 0 ? Math.round(grades.reduce((a, b) => a + b, 0) / grades.length) : 10;
+      const scorePercent = (avgGrade / 10) * 100;
+      const categoryLabel = categoryLabels[categoryId] || categoryId.charAt(0).toUpperCase() + categoryId.slice(1);
+      const scoreColor = this.getScoreColor(scorePercent);
+
+      scoresHtml += `
+        <div class="score-card">
+          <div class="score-header">
+            <span class="score-label">${categoryLabel}</span>
+            <span class="score-value">${avgGrade}/10</span>
+          </div>
+          <div class="score-bar-container">
+            <div class="score-bar">
+              <div class="score-bar-fill" style="width: ${scorePercent}%; background: ${scoreColor};"></div>
+            </div>
+          </div>
+          <div class="score-details">
+            ${chars.map(c => `
+              <div class="detail-item" title="${c.label}">
+                <span class="detail-name">${c.label}</span>
+                <span class="detail-status ${c.impact}">${c.impact}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    });
+
+    scoresHtml += `
+        </div>
+      </div>
+    `;
+
+    return scoresHtml;
   }
 
   buildPhotoSection(data) {
@@ -417,6 +497,138 @@ const resultsStyles = `
     border: 1px solid var(--line, #e5e7eb);
   }
 
+  .category-scores-section {
+    padding: 2rem;
+    border-bottom: 1px solid var(--line, #e5e7eb);
+    background: var(--panel, white);
+  }
+
+  .category-scores-section h3 {
+    margin: 0 0 1.5rem 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text, #1f2937);
+  }
+
+  .scores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .score-card {
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    border: 1px solid var(--line, #e5e7eb);
+    border-radius: 10px;
+    padding: 1.25rem;
+    transition: all 0.2s;
+  }
+
+  .score-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: var(--accent, #3b82f6);
+    transform: translateY(-2px);
+  }
+
+  .score-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .score-label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text, #1f2937);
+  }
+
+  .score-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-bar-container {
+    margin-bottom: 1rem;
+  }
+
+  .score-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--line, #e5e7eb);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    transition: width 0.6s ease-out;
+    border-radius: 4px;
+  }
+
+  .score-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--muted, #6b7280);
+    padding: 0.4rem 0.6rem;
+    background: var(--panel, white);
+    border-radius: 4px;
+    border-left: 2px solid var(--accent, #3b82f6);
+  }
+
+  .detail-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .detail-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .detail-status.blocked {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .detail-status.confirmed {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .detail-status.candidate {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .detail-status.possible {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .detail-status.open {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+
   .results-actions {
     padding: 2rem;
     display: grid;
@@ -465,12 +677,34 @@ const resultsStyles = `
       font-size: 2.5rem;
     }
 
+    .scores-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .score-card {
+      padding: 1rem;
+    }
+
+    .score-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .score-value {
+      font-size: 1.25rem;
+    }
+
     .results-actions {
       grid-template-columns: 1fr;
     }
 
     .photos-grid {
       grid-template-columns: 1fr;
+    }
+
+    .category-scores-section {
+      padding: 1.5rem;
     }
   }
 </style>
