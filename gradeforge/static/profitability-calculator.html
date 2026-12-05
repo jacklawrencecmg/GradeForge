@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profitability Calculator - GradeForge</title>
+  <meta name="description" content="Calculate ROI on card grading submissions. Factor in grading costs, market values, and determine profitability.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .calculator-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: var(--space-32);
+    }
+
+    .calc-header {
+      text-align: center;
+      margin-bottom: var(--space-48);
+    }
+
+    .calc-header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 var(--space-16) 0;
+    }
+
+    .calc-header p {
+      font-size: var(--font-size-lg);
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-32);
+      margin-bottom: var(--space-48);
+    }
+
+    .calc-section {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-24);
+    }
+
+    .calc-section h2 {
+      font-size: var(--font-size-lg);
+      margin: 0 0 var(--space-24) 0;
+      color: var(--color-primary);
+    }
+
+    .input-group {
+      margin-bottom: var(--space-24);
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: var(--space-12);
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .input-row {
+      display: flex;
+      gap: var(--space-16);
+      align-items: flex-end;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    .input-currency {
+      position: relative;
+    }
+
+    .input-currency::before {
+      content: '$';
+      position: absolute;
+      left: var(--space-12);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .input-currency input {
+      padding-left: 24px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: var(--space-12);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: var(--font-size-md);
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.1);
+    }
+
+    .input-hint {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-8);
+    }
+
+    .grade-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-12);
+    }
+
+    .grade-option {
+      padding: var(--space-12);
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      background: rgba(76, 194, 255, 0.05);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .grade-option:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+    }
+
+    .grade-option.selected {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.15);
+      color: var(--color-primary);
+    }
+
+    .results-summary {
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
+      border: 2px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-lg);
+      padding: var(--space-24);
+      text-align: center;
+    }
+
+    .results-summary h3 {
+      margin: 0 0 var(--space-24) 0;
+      color: var(--color-primary);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+    }
+
+    .result-item {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+    }
+
+    .result-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-8);
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .roi-indicator {
+      grid-column: 1 / -1;
+      margin-top: var(--space-24);
+      padding: var(--space-24);
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-weight: 600;
+      font-size: var(--font-size-lg);
+    }
+
+    .roi-positive {
+      background: rgba(60, 179, 113, 0.1);
+      border: 2px solid rgba(60, 179, 113, 0.5);
+      color: #3cb371;
+    }
+
+    .roi-neutral {
+      background: rgba(76, 194, 255, 0.1);
+      border: 2px solid rgba(76, 194, 255, 0.5);
+      color: var(--color-primary);
+    }
+
+    .roi-negative {
+      background: rgba(217, 71, 63, 0.1);
+      border: 2px solid rgba(217, 71, 63, 0.5);
+      color: #d9473f;
+    }
+
+    .market-preset {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-24);
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: var(--space-12);
+      border: 1px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-md);
+      background: rgba(76, 194, 255, 0.05);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+    }
+
+    .preset-btn.active {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.15);
+      color: var(--color-primary);
+    }
+
+    .info-panel {
+      background: rgba(76, 194, 255, 0.05);
+      border-left: 4px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+      margin-top: var(--space-32);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .info-panel strong {
+      color: var(--color-text);
+    }
+
+    .grading-service-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-12);
+    }
+
+    .service-option {
+      padding: var(--space-12);
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      background: rgba(76, 194, 255, 0.05);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .service-option:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+    }
+
+    .service-option.selected {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.15);
+      color: var(--color-primary);
+    }
+
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-24);
+    }
+
+    .breakdown-table th,
+    .breakdown-table td {
+      padding: var(--space-12);
+      text-align: left;
+      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+      font-size: var(--font-size-sm);
+    }
+
+    .breakdown-table th {
+      background: rgba(76, 194, 255, 0.05);
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .breakdown-table tr:hover {
+      background: rgba(76, 194, 255, 0.05);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    @media (max-width: 768px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grade-selector,
+      .grading-service-selector {
+        grid-template-columns: 1fr;
+      }
+
+      .market-preset {
+        flex-direction: column;
+      }
+
+      .preset-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/#tools" class="nav-link">Tools</a>
+          <a href="/#guides" class="nav-link">Learn</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="window.location='/'">Back Home</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="calculator-container">
+    <div class="calc-header">
+      <h1>Profitability Calculator</h1>
+      <p>Determine the ROI on grading submissions based on card value and grading costs</p>
+    </div>
+
+    <div class="calc-grid">
+      <!-- Input Section -->
+      <div class="calc-section">
+        <h2>Card & Grading Details</h2>
+
+        <div class="input-group">
+          <label>Card Current Market Value</label>
+          <div class="input-currency">
+            <input type="number" id="marketValue" placeholder="250.00" min="0" step="0.01" value="250">
+          </div>
+          <div class="input-hint">What you could sell it for ungraded</div>
+        </div>
+
+        <div class="input-group">
+          <label>Grading Service</label>
+          <div class="grading-service-selector">
+            <div class="service-option selected" onclick="selectService(this, 'psa')">PSA</div>
+            <div class="service-option" onclick="selectService(this, 'bgs')">BGS</div>
+            <div class="service-option" onclick="selectService(this, 'sgc')">SGC</div>
+            <div class="service-option" onclick="selectService(this, 'cgc')">CGC</div>
+          </div>
+          <input type="hidden" id="selectedService" value="psa">
+        </div>
+
+        <div class="input-group">
+          <label>Expected Grade After Grading</label>
+          <div class="grade-selector">
+            <div class="grade-option" onclick="selectGrade(this, '10')">PSA 10</div>
+            <div class="grade-option" onclick="selectGrade(this, '9')">PSA 9</div>
+            <div class="grade-option" onclick="selectGrade(this, '8')">PSA 8</div>
+            <div class="grade-option" onclick="selectGrade(this, '7')">PSA 7</div>
+          </div>
+          <input type="hidden" id="selectedGrade" value="10">
+        </div>
+
+        <div class="input-group">
+          <label>Grading Cost</label>
+          <div class="market-preset">
+            <button class="preset-btn active" onclick="setGradingCost(this, 50)">$50</button>
+            <button class="preset-btn" onclick="setGradingCost(this, 100)">$100</button>
+            <button class="preset-btn" onclick="setGradingCost(this, 200)">$200</button>
+            <button class="preset-btn" onclick="setGradingCost(this, 500)">$500</button>
+          </div>
+          <div class="input-currency">
+            <input type="number" id="gradingCost" placeholder="50.00" min="0" step="0.01" value="50">
+          </div>
+          <div class="input-hint">Service cost + shipping + insurance</div>
+        </div>
+
+        <div class="input-group">
+          <label>Return Shipping & Insurance</label>
+          <div class="input-currency">
+            <input type="number" id="shippingCost" placeholder="15.00" min="0" step="0.01" value="15">
+          </div>
+          <div class="input-hint">Cost to ship graded card back to you</div>
+        </div>
+
+        <div class="input-group">
+          <label>Seller's Fee (if reselling)</label>
+          <div class="input-row">
+            <div class="input-currency" style="flex: 1;">
+              <input type="number" id="feeAmount" placeholder="0.00" min="0" step="0.01" value="0">
+            </div>
+            <span style="color: var(--color-text-muted); font-size: var(--font-size-sm);">or</span>
+            <input type="number" id="feePercent" placeholder="10" min="0" max="100" step="0.5" value="10" style="flex: 0.5; width: 80px;" onchange="calculateResults()"> <span style="color: var(--color-text-muted); font-size: var(--font-size-sm);">%</span>
+          </div>
+          <div class="input-hint">eBay/TCGPlayer fees (typically 10-15%)</div>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="calc-section">
+        <h2>Profitability Analysis</h2>
+
+        <div class="results-summary">
+          <h3>ROI Summary</h3>
+          <div class="results-grid">
+            <div class="result-item">
+              <div class="result-label">Market Value (Ungraded)</div>
+              <div class="result-value" id="resultUngraded">$250.00</div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-label">Expected Value (Graded)</div>
+              <div class="result-value" id="resultGraded">$500.00</div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-label">Total Costs</div>
+              <div class="result-value" id="resultCosts">$65.00</div>
+            </div>
+
+            <div class="result-item">
+              <div class="result-label">Net Profit</div>
+              <div class="result-value" id="resultProfit">$185.00</div>
+            </div>
+
+            <div class="roi-indicator roi-positive" id="roiStatus">
+              ROI: Positive ✓ Recommend Grading
+            </div>
+          </div>
+        </div>
+
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Market Value (Ungraded)</td>
+              <td class="text-right" id="breakdown1">$250.00</td>
+            </tr>
+            <tr>
+              <td>+ Grade Value Increase</td>
+              <td class="text-right" id="breakdown2">+$250.00</td>
+            </tr>
+            <tr>
+              <td>= Potential Graded Value</td>
+              <td class="text-right" id="breakdown3">$500.00</td>
+            </tr>
+            <tr style="background: rgba(76, 194, 255, 0.05);">
+              <td><strong>Costs:</strong></td>
+              <td class="text-right"><strong></strong></td>
+            </tr>
+            <tr>
+              <td>- Grading Service</td>
+              <td class="text-right" id="breakdown4">-$50.00</td>
+            </tr>
+            <tr>
+              <td>- Return Shipping</td>
+              <td class="text-right" id="breakdown5">-$15.00</td>
+            </tr>
+            <tr>
+              <td>- Seller's Fees</td>
+              <td class="text-right" id="breakdown6">-$0.00</td>
+            </tr>
+            <tr style="background: rgba(76, 194, 255, 0.05);">
+              <td><strong>Net Proceeds</strong></td>
+              <td class="text-right"><strong id="breakdown7">$435.00</strong></td>
+            </tr>
+            <tr style="background: rgba(76, 194, 255, 0.1); font-weight: 700;">
+              <td>Profit</td>
+              <td class="text-right" id="breakdown8">+$185.00</td>
+            </tr>
+            <tr style="background: rgba(76, 194, 255, 0.1); font-weight: 700;">
+              <td>ROI %</td>
+              <td class="text-right" id="breakdown9">+74%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Grade Value Multipliers -->
+    <section style="margin-top: var(--space-48);">
+      <h2 style="margin-bottom: var(--space-24);">Card Value by Grade (Typical Multipliers)</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-16);">
+        <div style="background: var(--color-surface); border: 1px solid rgba(76, 194, 255, 0.2); border-radius: var(--radius-md); padding: var(--space-16); text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-8);">PSA 10</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-muted);">2.0x - 3.0x</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-8);">Highest premium, strongest ROI</div>
+        </div>
+        <div style="background: var(--color-surface); border: 1px solid rgba(76, 194, 255, 0.2); border-radius: var(--radius-md); padding: var(--space-16); text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-8);">PSA 9</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-muted);">1.5x - 2.0x</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-8);">Good value increase</div>
+        </div>
+        <div style="background: var(--color-surface); border: 1px solid rgba(76, 194, 255, 0.2); border-radius: var(--radius-md); padding: var(--space-16); text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-8);">PSA 8</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-muted);">1.2x - 1.5x</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-8);">Modest value gain</div>
+        </div>
+        <div style="background: var(--color-surface); border: 1px solid rgba(76, 194, 255, 0.2); border-radius: var(--radius-md); padding: var(--space-16); text-align: center;">
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-8);">PSA 7</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-muted);">1.0x - 1.2x</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-8);">May not cover costs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <strong>Important Considerations:</strong>
+      <ul style="margin-top: var(--space-12); padding-left: var(--space-24);">
+        <li>Grade values vary significantly based on card rarity, age, and market demand</li>
+        <li>Market values fluctuate daily - use this as a general guide only</li>
+        <li>Vintage and rare cards typically have higher grade multipliers</li>
+        <li>Grading services have different reputations affecting resale value (PSA is typically highest)</li>
+        <li>Always account for time value - money held during grading/shipping is capital cost</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/centering-calculator.html">Centering Calculator</a>
+          <a href="/profitability-calculator.html">Profitability Calculator</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/#guides">Learning Guides</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. AI-powered card grading analysis.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Grade value multipliers
+    const gradeMultipliers = {
+      '10': 2.5,
+      '9': 1.75,
+      '8': 1.35,
+      '7': 1.0
+    };
+
+    // Mobile menu
+    document.getElementById('menuToggle').addEventListener('click', function() {
+      document.getElementById('navMenu').classList.toggle('open');
+    });
+
+    function selectService(element, service) {
+      document.querySelectorAll('.service-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById('selectedService').value = service;
+      calculateResults();
+    }
+
+    function selectGrade(element, grade) {
+      document.querySelectorAll('.grade-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById('selectedGrade').value = grade;
+      calculateResults();
+    }
+
+    function setGradingCost(element, cost) {
+      document.querySelectorAll('.market-preset .preset-btn').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      document.getElementById('gradingCost').value = cost;
+      calculateResults();
+    }
+
+    function calculateResults() {
+      const marketValue = parseFloat(document.getElementById('marketValue').value) || 0;
+      const gradingCost = parseFloat(document.getElementById('gradingCost').value) || 0;
+      const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+      const feePercent = parseFloat(document.getElementById('feePercent').value) || 0;
+      const grade = document.getElementById('selectedGrade').value;
+
+      // Calculate graded value
+      const multiplier = gradeMultipliers[grade] || 2.5;
+      const gradedValue = marketValue * multiplier;
+
+      // Calculate selling fees
+      const sellerFees = (gradedValue * feePercent) / 100;
+
+      // Calculate totals
+      const totalCosts = gradingCost + shippingCost + sellerFees;
+      const netProceeds = gradedValue - totalCosts;
+      const profit = netProceeds - marketValue;
+      const roi = marketValue > 0 ? Math.round((profit / marketValue) * 100) : 0;
+
+      // Update displays
+      document.getElementById('resultUngraded').textContent = `$${marketValue.toFixed(2)}`;
+      document.getElementById('resultGraded').textContent = `$${gradedValue.toFixed(2)}`;
+      document.getElementById('resultCosts').textContent = `$${totalCosts.toFixed(2)}`;
+      document.getElementById('resultProfit').textContent = `$${profit.toFixed(2)}`;
+
+      // Update breakdowns
+      document.getElementById('breakdown1').textContent = `$${marketValue.toFixed(2)}`;
+      document.getElementById('breakdown2').textContent = `+$${(gradedValue - marketValue).toFixed(2)}`;
+      document.getElementById('breakdown3').textContent = `$${gradedValue.toFixed(2)}`;
+      document.getElementById('breakdown4').textContent = `-$${gradingCost.toFixed(2)}`;
+      document.getElementById('breakdown5').textContent = `-$${shippingCost.toFixed(2)}`;
+      document.getElementById('breakdown6').textContent = `-$${sellerFees.toFixed(2)}`;
+      document.getElementById('breakdown7').textContent = `$${netProceeds.toFixed(2)}`;
+      document.getElementById('breakdown8').textContent = `${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}`;
+      document.getElementById('breakdown9').textContent = `${roi >= 0 ? '+' : ''}${roi}%`;
+
+      // Update ROI status
+      const roiStatus = document.getElementById('roiStatus');
+      if (roi > 20) {
+        roiStatus.className = 'roi-indicator roi-positive';
+        roiStatus.textContent = `ROI: ${roi}% ✓ Strong Recommendation - Grading is Profitable`;
+      } else if (roi > 0) {
+        roiStatus.className = 'roi-indicator roi-neutral';
+        roiStatus.textContent = `ROI: ${roi}% ◐ Marginal - Consider Grading`;
+      } else {
+        roiStatus.className = 'roi-indicator roi-negative';
+        roiStatus.textContent = `ROI: ${roi}% ✗ Not Recommended - Grading Loses Money`;
+      }
+
+      // Update fee display
+      document.getElementById('feeAmount').value = sellerFees.toFixed(2);
+    }
+
+    // Event listeners
+    ['marketValue', 'gradingCost', 'shippingCost', 'feePercent'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateResults);
+    });
+
+    // Initial calculation
+    calculateResults();
+  </script>
+</body>
+</html>

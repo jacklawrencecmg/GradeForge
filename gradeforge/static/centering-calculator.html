@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centering Calculator - GradeForge</title>
+  <meta name="description" content="Calculate centering ratios and PSA thresholds for trading cards. Determine if your card meets PSA 10 centering standards.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .calculator-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--space-32);
+    }
+
+    .calc-header {
+      text-align: center;
+      margin-bottom: var(--space-48);
+    }
+
+    .calc-header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 var(--space-16) 0;
+    }
+
+    .calc-header p {
+      font-size: var(--font-size-lg);
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-32);
+      margin-bottom: var(--space-48);
+    }
+
+    .calc-section {
+      background: var(--color-surface);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-24);
+    }
+
+    .calc-section h2 {
+      font-size: var(--font-size-lg);
+      margin: 0 0 var(--space-24) 0;
+      color: var(--color-primary);
+    }
+
+    .input-group {
+      margin-bottom: var(--space-24);
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: var(--space-12);
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: var(--space-12);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: var(--font-size-md);
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.1);
+    }
+
+    .input-hint {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-8);
+    }
+
+    .visual-preview {
+      background: rgba(76, 194, 255, 0.05);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-24);
+      text-align: center;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card-preview {
+      position: relative;
+      width: 100%;
+      max-width: 200px;
+      aspect-ratio: 2.5 / 3.5;
+      background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+      border: 2px solid #333;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      margin-bottom: var(--space-24);
+    }
+
+    .centering-guides {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .h-guide {
+      flex: 1;
+      border-bottom: 1px dashed rgba(76, 194, 255, 0.3);
+    }
+
+    .v-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      border-left: 1px dashed rgba(76, 194, 255, 0.3);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      margin-top: var(--space-32);
+    }
+
+    .result-box {
+      background: rgba(76, 194, 255, 0.05);
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-8);
+    }
+
+    .result-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .result-subtext {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-8);
+    }
+
+    .psa-threshold {
+      background: var(--color-surface);
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-24);
+      margin-top: var(--space-32);
+    }
+
+    .psa-threshold h3 {
+      margin: 0 0 var(--space-16) 0;
+      color: var(--color-primary);
+    }
+
+    .threshold-item {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-12) 0;
+      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+      font-size: var(--font-size-sm);
+    }
+
+    .threshold-item:last-child {
+      border-bottom: none;
+    }
+
+    .threshold-label {
+      color: var(--color-text-muted);
+    }
+
+    .threshold-value {
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .grade-indicator {
+      display: inline-block;
+      padding: var(--space-8) var(--space-16);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: var(--font-size-sm);
+      margin-left: var(--space-8);
+    }
+
+    .grade-psa10 {
+      background: rgba(60, 179, 113, 0.2);
+      color: #3cb371;
+      border: 1px solid rgba(60, 179, 113, 0.5);
+    }
+
+    .grade-psa9 {
+      background: rgba(76, 194, 255, 0.2);
+      color: var(--color-primary);
+      border: 1px solid rgba(76, 194, 255, 0.5);
+    }
+
+    .grade-psa8 {
+      background: rgba(230, 160, 30, 0.2);
+      color: #e6a01e;
+      border: 1px solid rgba(230, 160, 30, 0.5);
+    }
+
+    .grade-below {
+      background: rgba(217, 71, 63, 0.2);
+      color: #d9473f;
+      border: 1px solid rgba(217, 71, 63, 0.5);
+    }
+
+    .info-panel {
+      background: rgba(76, 194, 255, 0.05);
+      border-left: 4px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+      margin-top: var(--space-32);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .info-panel strong {
+      color: var(--color-text);
+    }
+
+    .preset-buttons {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-24);
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: var(--space-12);
+      border: 1px solid rgba(76, 194, 255, 0.3);
+      border-radius: var(--radius-md);
+      background: rgba(76, 194, 255, 0.05);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+    }
+
+    .psa-grades {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-12);
+      margin-top: var(--space-24);
+    }
+
+    .grade-card {
+      background: var(--color-surface);
+      border: 2px solid rgba(76, 194, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: var(--space-16);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .grade-card.psa10 {
+      border-color: rgba(60, 179, 113, 0.5);
+      background: rgba(60, 179, 113, 0.05);
+    }
+
+    .grade-card.psa9 {
+      border-color: rgba(76, 194, 255, 0.5);
+      background: rgba(76, 194, 255, 0.05);
+    }
+
+    .grade-card.psa8 {
+      border-color: rgba(230, 160, 30, 0.5);
+      background: rgba(230, 160, 30, 0.05);
+    }
+
+    .grade-card.below {
+      border-color: rgba(217, 71, 63, 0.5);
+      background: rgba(217, 71, 63, 0.05);
+    }
+
+    .grade-name {
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: var(--space-8);
+    }
+
+    .grade-psa10 .grade-name { color: #3cb371; }
+    .grade-psa9 .grade-name { color: var(--color-primary); }
+    .grade-psa8 .grade-name { color: #e6a01e; }
+    .grade-below .grade-name { color: #d9473f; }
+
+    .grade-range {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .psa-grades {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .preset-buttons {
+        flex-direction: column;
+      }
+
+      .preset-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/#tools" class="nav-link">Tools</a>
+          <a href="/#guides" class="nav-link">Learn</a>
+        </nav>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="window.location='/'">Back Home</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="calculator-container">
+    <div class="calc-header">
+      <h1>Centering Calculator</h1>
+      <p>Calculate centering ratios and determine if your card meets PSA grade thresholds</p>
+    </div>
+
+    <div class="calc-grid">
+      <!-- Input Section -->
+      <div class="calc-section">
+        <h2>Measure Your Card</h2>
+
+        <div class="input-group">
+          <label>Card Width (mm)</label>
+          <input type="number" id="cardWidth" placeholder="59" min="0" max="100" step="0.1" value="59">
+          <div class="input-hint">Standard playing card: ~59mm</div>
+        </div>
+
+        <div class="input-group">
+          <label>Card Height (mm)</label>
+          <input type="number" id="cardHeight" placeholder="92" min="0" max="150" step="0.1" value="92">
+          <div class="input-hint">Standard playing card: ~92mm</div>
+        </div>
+
+        <div class="input-group">
+          <label>Left Border Width (mm)</label>
+          <input type="number" id="leftBorder" placeholder="2.5" min="0" max="10" step="0.1" value="2.5">
+          <div class="input-hint">Measure distance from edge to card image</div>
+        </div>
+
+        <div class="input-group">
+          <label>Right Border Width (mm)</label>
+          <input type="number" id="rightBorder" placeholder="2.5" min="0" max="10" step="0.1" value="2.5">
+          <div class="input-hint">Measure distance from edge to card image</div>
+        </div>
+
+        <div class="input-group">
+          <label>Top Border Width (mm)</label>
+          <input type="number" id="topBorder" placeholder="2.5" min="0" max="10" step="0.1" value="2.5">
+          <div class="input-hint">Measure distance from edge to card image</div>
+        </div>
+
+        <div class="input-group">
+          <label>Bottom Border Width (mm)</label>
+          <input type="number" id="bottomBorder" placeholder="2.5" min="0" max="10" step="0.1" value="2.5">
+          <div class="input-hint">Measure distance from edge to card image</div>
+        </div>
+
+        <div class="preset-buttons">
+          <button class="preset-btn" onclick="setPSAStandard()">PSA Standard (59×92)</button>
+          <button class="preset-btn" onclick="calculateCentering()">Calculate</button>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="calc-section">
+        <h2>Centering Analysis</h2>
+
+        <div class="visual-preview" id="cardPreview">
+          <div class="card-preview">
+            <div class="centering-guides">
+              <div class="h-guide"></div>
+              <div class="h-guide"></div>
+            </div>
+            <div class="v-guide" id="verticalGuide" style="left: 50%;"></div>
+          </div>
+          <span style="color: var(--color-text-muted); font-size: var(--font-size-sm);">Card Preview</span>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <div class="result-label">Horizontal Ratio</div>
+            <div class="result-value" id="hRatio">-</div>
+            <div class="result-subtext">Left / Right</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Vertical Ratio</div>
+            <div class="result-value" id="vRatio">-</div>
+            <div class="result-subtext">Top / Bottom</div>
+          </div>
+        </div>
+
+        <div id="gradeIndicator" style="margin-top: var(--space-24); font-size: var(--font-size-md); text-align: center; color: var(--color-text-muted);">
+          Enter measurements to see grade projection
+        </div>
+      </div>
+    </div>
+
+    <!-- PSA Thresholds -->
+    <div class="psa-threshold">
+      <h3>PSA Centering Thresholds</h3>
+      <div class="threshold-item">
+        <span class="threshold-label">PSA 10 (Gem Mint)</span>
+        <span class="threshold-value">55/45 to 60/40</span>
+      </div>
+      <div class="threshold-item">
+        <span class="threshold-label">PSA 9 (Mint)</span>
+        <span class="threshold-value">50/50 to 60/40</span>
+      </div>
+      <div class="threshold-item">
+        <span class="threshold-label">PSA 8 (NM/Mint)</span>
+        <span class="threshold-value">45/55 to 60/40</span>
+      </div>
+      <div class="threshold-item">
+        <span class="threshold-label">Below PSA 8</span>
+        <span class="threshold-value">&gt;45/55 off-center</span>
+      </div>
+    </div>
+
+    <!-- Grade Cards -->
+    <section style="margin-top: var(--space-48);">
+      <h2 style="margin-bottom: var(--space-24);">Understanding Centering Grades</h2>
+      <div class="psa-grades">
+        <div class="grade-card psa10">
+          <div class="grade-name">PSA 10</div>
+          <div class="grade-range">55/45 - 60/40</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-12);">Nearly perfect centering with minimal deviation</div>
+        </div>
+        <div class="grade-card psa9">
+          <div class="grade-name">PSA 9</div>
+          <div class="grade-range">50/50 - 60/40</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-12);">Slight centering issues visible</div>
+        </div>
+        <div class="grade-card psa8">
+          <div class="grade-name">PSA 8</div>
+          <div class="grade-range">45/55 - 60/40</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-12);">Noticeable centering issues</div>
+        </div>
+        <div class="grade-card below">
+          <div class="grade-name">Below 8</div>
+          <div class="grade-range">Worse than 45/55</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-12);">Significant centering problems</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <strong>How to Measure:</strong> Use calipers or a ruler to measure the distance from the edge of the card to where the printed image begins. Measure all four borders for accurate centering analysis. <strong>Centering Ratios:</strong> The ratio shows how the borders compare (e.g., 55/45 means the left border is 55% and right border is 45% of the total width). PSA allows up to 10% variance for PSA 10 grades.
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/centering-calculator.html">Centering Calculator</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/#guides">Learning Guides</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. AI-powered card grading analysis.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    document.getElementById('menuToggle').addEventListener('click', function() {
+      document.getElementById('navMenu').classList.toggle('open');
+    });
+
+    function setPSAStandard() {
+      document.getElementById('cardWidth').value = 59;
+      document.getElementById('cardHeight').value = 92;
+      document.getElementById('leftBorder').value = 2.5;
+      document.getElementById('rightBorder').value = 2.5;
+      document.getElementById('topBorder').value = 2.5;
+      document.getElementById('bottomBorder').value = 2.5;
+      calculateCentering();
+    }
+
+    function calculateCentering() {
+      const width = parseFloat(document.getElementById('cardWidth').value) || 0;
+      const height = parseFloat(document.getElementById('cardHeight').value) || 0;
+      const left = parseFloat(document.getElementById('leftBorder').value) || 0;
+      const right = parseFloat(document.getElementById('rightBorder').value) || 0;
+      const top = parseFloat(document.getElementById('topBorder').value) || 0;
+      const bottom = parseFloat(document.getElementById('bottomBorder').value) || 0;
+
+      if (width <= 0 || height <= 0) {
+        document.getElementById('gradeIndicator').textContent = 'Please enter valid card dimensions';
+        return;
+      }
+
+      // Calculate total borders
+      const totalHorizontal = left + right;
+      const totalVertical = top + bottom;
+
+      // Calculate percentages
+      const hPercent = totalHorizontal > 0 ? Math.round((left / totalHorizontal) * 100) : 50;
+      const vPercent = totalVertical > 0 ? Math.round((top / totalVertical) * 100) : 50;
+
+      // Display ratios
+      document.getElementById('hRatio').textContent = `${hPercent}/${100 - hPercent}`;
+      document.getElementById('vRatio').textContent = `${vPercent}/${100 - vPercent}`;
+
+      // Determine grade
+      const hDiff = Math.abs(hPercent - 50);
+      const vDiff = Math.abs(vPercent - 50);
+      const maxDiff = Math.max(hDiff, vDiff);
+
+      let grade = '';
+      let gradeClass = '';
+
+      if (maxDiff <= 5) {
+        grade = 'PSA 10 (Gem Mint)';
+        gradeClass = 'grade-psa10';
+      } else if (maxDiff <= 10) {
+        grade = 'PSA 9 (Mint)';
+        gradeClass = 'grade-psa9';
+      } else if (maxDiff <= 15) {
+        grade = 'PSA 8 (NM/Mint)';
+        gradeClass = 'grade-psa8';
+      } else {
+        grade = 'Below PSA 8';
+        gradeClass = 'grade-below';
+      }
+
+      // Update visual guide
+      const leftPercent = totalHorizontal > 0 ? (left / totalHorizontal) * 100 : 50;
+      document.getElementById('verticalGuide').style.left = `${leftPercent}%`;
+
+      // Show grade
+      document.getElementById('gradeIndicator').innerHTML = `
+        Your card likely grades: <span class="grade-indicator ${gradeClass}">${grade}</span>
+      `;
+    }
+
+    // Add event listeners for real-time calculation
+    ['cardWidth', 'cardHeight', 'leftBorder', 'rightBorder', 'topBorder', 'bottomBorder'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateCentering);
+    });
+
+    // Initial calculation
+    calculateCentering();
+  </script>
+</body>
+</html>
