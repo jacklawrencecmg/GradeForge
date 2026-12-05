@@ -714,22 +714,26 @@ const resultsStyles = `
   }
 
   .btn-primary {
-    background: #3b82f6;
-    color: white;
+    background: linear-gradient(135deg, #a8e6cf 0%, #56c596 100%);
+    color: #1a3a3a;
+    border: 1px solid #a8e6cf;
   }
 
   .btn-primary:hover {
-    background: #2563eb;
-    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(168, 230, 207, 0.2);
+    transform: translateY(-2px);
   }
 
   .btn-secondary {
-    background: var(--line, #e5e7eb);
-    color: var(--text, #1f2937);
+    background: white;
+    color: #2d7a6a;
+    border: 2px solid #a8e6cf;
   }
 
   .btn-secondary:hover {
-    background: var(--muted, #d1d5db);
+    background: #f9fdfb;
+    border-color: #56c596;
+    box-shadow: 0 4px 16px rgba(168, 230, 207, 0.1);
   }
 
   @media (max-width: 768px) {
