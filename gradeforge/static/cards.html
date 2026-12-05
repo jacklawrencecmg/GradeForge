@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Manager - GradeForge</title>
+  <meta name="description" content="Detailed card management for your GradeForge collection.">
+
+  <link rel="stylesheet" href="/static/design-system.css">
+  <link rel="stylesheet" href="/static/components.css">
+
+  <style>
+    .cards-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-32) var(--space-16);
+    }
+
+    .cards-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-32);
+      flex-wrap: wrap;
+      gap: var(--space-16);
+    }
+
+    .cards-header h1 {
+      font-size: var(--text-5xl);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+      padding: var(--space-12) var(--space-20);
+      border: none;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(41, 154, 208, 0.2);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: var(--space-12);
+      padding: var(--space-16);
+      background: var(--color-bg-secondary);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-24);
+      align-items: center;
+      flex-wrap: wrap;
+      display: none;
+    }
+
+    .bulk-actions.show {
+      display: flex;
+    }
+
+    .bulk-info {
+      flex: 1;
+      font-weight: 600;
+      color: var(--color-text-heading);
+      min-width: 200px;
+    }
+
+    .bulk-buttons {
+      display: flex;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: var(--space-8) var(--space-12);
+      font-size: var(--text-sm);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-small.danger {
+      background: var(--color-error);
+      color: white;
+    }
+
+    .btn-small.danger:hover {
+      opacity: 0.9;
+    }
+
+    .cards-toolbar {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-24);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-bar {
+      flex: 1;
+      min-width: 250px;
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-md);
+      font-size: var(--text-base);
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: var(--space-12);
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: var(--space-10) var(--space-12);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-md);
+      background: white;
+      cursor: pointer;
+      font-size: var(--text-sm);
+    }
+
+    .cards-table {
+      width: 100%;
+      background: var(--color-white);
+      border: 1px solid var(--color-border-standard);
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      border-collapse: collapse;
+    }
+
+    .cards-table thead {
+      background: var(--color-bg-secondary);
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .cards-table th {
+      padding: var(--space-16);
+      text-align: left;
+      font-weight: 600;
+      color: var(--color-text-heading);
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cards-table th:hover {
+      background: var(--color-border-standard);
+    }
+
+    .cards-table tbody tr {
+      border-bottom: 1px solid var(--color-border-standard);
+      transition: all var(--transition-fast);
+    }
+
+    .cards-table tbody tr:hover {
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+    }
+
+    .cards-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .cards-table td {
+      padding: var(--space-16);
+      font-size: var(--text-base);
+      color: var(--color-text-body);
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--color-primary);
+    }
+
+    .card-name-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      font-weight: 600;
+      color: var(--color-text-heading);
+    }
+
+    .card-thumb {
+      width: 40px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-mint-light) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      background: var(--gradient-brand);
+      color: white;
+      padding: var(--space-6) var(--space-10);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .value-cell {
+      font-weight: 700;
+      background: linear-gradient(90deg, #0B8A6C, #DF6BAD);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: var(--space-4) var(--space-8);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-analyzed {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-success);
+    }
+
+    .status-unanalyzed {
+      background: rgba(228, 87, 61, 0.1);
+      color: var(--color-error);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: var(--space-8);
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      padding: var(--space-6) var(--space-10);
+      border: 1px solid var(--color-border-standard);
+      background: white;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--color-bg-secondary);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius-2xl);
+      padding: var(--space-32);
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-24);
+      padding-bottom: var(--space-24);
+      border-bottom: 1px solid var(--color-border-standard);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: var(--text-2xl);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-text-muted);
+    }
+
+    .close-btn:hover {
+      color: var(--color-text-heading);
+    }
+
+    .detail-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      margin-bottom: var(--space-24);
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .detail-label {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      font-size: var(--text-base);
+      color: var(--color-text-heading);
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: var(--space-12);
+      justify-content: flex-end;
+      margin-top: var(--space-32);
+    }
+
+    .modal-btn {
+      padding: var(--space-10) var(--space-20);
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-btn.primary {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .modal-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(41, 154, 208, 0.2);
+    }
+
+    .modal-btn.secondary {
+      background: var(--color-bg-secondary);
+      color: var(--color-text-heading);
+      border: 1px solid var(--color-border-standard);
+    }
+
+    .modal-btn.secondary:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-8);
+      margin-top: var(--space-32);
+      align-items: center;
+    }
+
+    .pagination-btn {
+      padding: var(--space-8) var(--space-12);
+      border: 1px solid var(--color-border-standard);
+      background: white;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .pagination-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .pagination-btn.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+      .cards-table {
+        font-size: 0.9rem;
+      }
+
+      .cards-table th,
+      .cards-table td {
+        padding: var(--space-12);
+      }
+
+      .actions-cell {
+        flex-direction: column;
+        gap: var(--space-4);
+      }
+
+      .modal-content {
+        padding: var(--space-20);
+      }
+
+      .detail-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-text">GradeForge</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+          <a href="/collection.html" class="nav-link">Collection</a>
+          <a href="/" class="nav-link">Home</a>
+        </nav>
+        <div class="header-actions">
+          <a href="/account.html" class="btn btn-secondary" style="text-decoration: none;">⚙️ Account</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="cards-container">
+      <!-- Header -->
+      <div class="cards-header">
+        <h1>All Cards</h1>
+        <div class="header-actions">
+          <button class="btn-primary" onclick="addNewCard()">➕ Add Card</button>
+          <button class="btn-primary" onclick="bulkAnalyze()">⚡ Analyze</button>
+        </div>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div class="bulk-actions" id="bulkActions">
+        <div class="bulk-info"><span id="selectedCount">0</span> cards selected</div>
+        <div class="bulk-buttons">
+          <button class="btn-small" onclick="bulkAnalyzeSelected()">Analyze Selected</button>
+          <button class="btn-small danger" onclick="bulkDelete()">Delete Selected</button>
+          <button class="btn-small" onclick="clearSelection()">Clear Selection</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="cards-toolbar">
+        <input type="text" class="search-bar" placeholder="Search cards by name, set, or player..." id="searchInput" oninput="filterCards()">
+        <div class="filter-controls">
+          <select class="filter-select" id="typeFilter" onchange="filterCards()">
+            <option value="">All Types</option>
+            <option value="baseball">Baseball</option>
+            <option value="basketball">Basketball</option>
+            <option value="pokemon">Pokémon</option>
+          </select>
+          <select class="filter-select" id="statusFilter" onchange="filterCards()">
+            <option value="">All Status</option>
+            <option value="analyzed">Analyzed</option>
+            <option value="unanalyzed">Unanalyzed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Table -->
+      <table class="cards-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;"><input type="checkbox" class="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
+            <th onclick="sortTable(1)">Card Name</th>
+            <th onclick="sortTable(2)">Set</th>
+            <th onclick="sortTable(3)">Type</th>
+            <th onclick="sortTable(4)">Grade</th>
+            <th onclick="sortTable(5)">Value</th>
+            <th onclick="sortTable(6)">Status</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="cardsTableBody">
+          <!-- Sample rows -->
+          <tr>
+            <td><input type="checkbox" class="checkbox card-checkbox" onchange="updateBulkActions()"></td>
+            <td>
+              <div class="card-name-cell">
+                <div class="card-thumb">🏀</div>
+                <div>LeBron James 2003 UD</div>
+              </div>
+            </td>
+            <td>2003 UD Rookie</td>
+            <td>Basketball</td>
+            <td><span class="grade-badge">9.5</span></td>
+            <td class="value-cell">$2,450</td>
+            <td><span class="status-badge status-analyzed">Analyzed</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="viewCard(1)">View</button>
+                <button class="action-btn" onclick="editCard(1)">Edit</button>
+                <button class="action-btn" onclick="deleteCard(1)">Delete</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" class="checkbox card-checkbox" onchange="updateBulkActions()"></td>
+            <td>
+              <div class="card-name-cell">
+                <div class="card-thumb">⚾</div>
+                <div>Mickey Mantle 1952 Topps</div>
+              </div>
+            </td>
+            <td>1952 Topps</td>
+            <td>Baseball</td>
+            <td><span class="grade-badge">8</span></td>
+            <td class="value-cell">$1,200</td>
+            <td><span class="status-badge status-analyzed">Analyzed</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="viewCard(2)">View</button>
+                <button class="action-btn" onclick="editCard(2)">Edit</button>
+                <button class="action-btn" onclick="deleteCard(2)">Delete</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td><input type="checkbox" class="checkbox card-checkbox" onchange="updateBulkActions()"></td>
+            <td>
+              <div class="card-name-cell">
+                <div class="card-thumb">🎴</div>
+                <div>Charizard 1st Edition Base Set</div>
+              </div>
+            </td>
+            <td>1st Edition</td>
+            <td>Pokémon</td>
+            <td><span class="grade-badge">7</span></td>
+            <td class="value-cell">$850</td>
+            <td><span class="status-badge status-unanalyzed">Unanalyzed</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="action-btn" onclick="analyzeCard(3)">Analyze</button>
+                <button class="action-btn" onclick="editCard(3)">Edit</button>
+                <button class="action-btn" onclick="deleteCard(3)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <button class="pagination-btn" onclick="previousPage()">← Previous</button>
+        <button class="pagination-btn active">1</button>
+        <button class="pagination-btn">2</button>
+        <button class="pagination-btn">3</button>
+        <button class="pagination-btn" onclick="nextPage()">Next →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Card Detail Modal -->
+  <div class="modal" id="cardModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Card Details</h2>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-row">
+          <span class="detail-label">Card Name</span>
+          <span class="detail-value" id="detailName">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Set</span>
+          <span class="detail-value" id="detailSet">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Type</span>
+          <span class="detail-value" id="detailType">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Grade</span>
+          <span class="detail-value" id="detailGrade">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Market Value</span>
+          <span class="detail-value" id="detailValue">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="detail-value" id="detailStatus">-</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="closeModal()">Close</button>
+        <button class="modal-btn primary" onclick="compareCard()">Compare Market</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Tools</h4>
+          <a href="/">Home</a>
+          <a href="/collection.html">Collection</a>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <a href="/guides.html">Guides</a>
+          <a href="/technology.html">Technology</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 GradeForge. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    menuToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+
+    // Bulk selection
+    function toggleSelectAll(checkbox) {
+      document.querySelectorAll('.card-checkbox').forEach(cb => {
+        cb.checked = checkbox.checked;
+      });
+      updateBulkActions();
+    }
+
+    function updateBulkActions() {
+      const checkedCount = document.querySelectorAll('.card-checkbox:checked').length;
+      const bulkActions = document.getElementById('bulkActions');
+
+      if (checkedCount > 0) {
+        bulkActions.classList.add('show');
+        document.getElementById('selectedCount').textContent = checkedCount;
+      } else {
+        bulkActions.classList.remove('show');
+      }
+    }
+
+    function clearSelection() {
+      document.querySelectorAll('.card-checkbox').forEach(cb => cb.checked = false);
+      document.getElementById('selectAll').checked = false;
+      updateBulkActions();
+    }
+
+    // Card actions
+    function addNewCard() {
+      window.location.href = '/card-editor.html';
+    }
+
+    function viewCard(id) {
+      document.getElementById('detailName').textContent = 'LeBron James 2003 UD';
+      document.getElementById('detailSet').textContent = '2003 UD Rookie';
+      document.getElementById('detailType').textContent = 'Basketball';
+      document.getElementById('detailGrade').textContent = '9.5';
+      document.getElementById('detailValue').textContent = '$2,450';
+      document.getElementById('detailStatus').textContent = 'Analyzed';
+      document.getElementById('cardModal').classList.add('show');
+    }
+
+    function editCard(id) {
+      window.location.href = `/card-editor.html?id=${id}`;
+    }
+
+    function deleteCard(id) {
+      if (confirm('Delete this card?')) {
+        alert(`Card ${id} deleted`);
+      }
+    }
+
+    function analyzeCard(id) {
+      alert(`Analyzing card ${id}...`);
+    }
+
+    function compareCard() {
+      closeModal();
+      window.location.href = '/market-comparison.html';
+    }
+
+    function closeModal() {
+      document.getElementById('cardModal').classList.remove('show');
+    }
+
+    function bulkAnalyze() {
+      alert('Starting bulk analysis...');
+    }
+
+    function bulkAnalyzeSelected() {
+      const count = document.querySelectorAll('.card-checkbox:checked').length;
+      alert(`Analyzing ${count} cards...`);
+      clearSelection();
+    }
+
+    function bulkDelete() {
+      const count = document.querySelectorAll('.card-checkbox:checked').length;
+      if (confirm(`Delete ${count} cards?`)) {
+        alert(`Deleted ${count} cards`);
+        clearSelection();
+      }
+    }
+
+    function filterCards() {
+      alert('Filtering cards...');
+    }
+
+    function sortTable(col) {
+      alert(`Sorting by column ${col}`);
+    }
+
+    function previousPage() {
+      alert('Previous page');
+    }
+
+    function nextPage() {
+      alert('Next page');
+    }
+
+    // Close modal on background click
+    document.getElementById('cardModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cardModal') closeModal();
+    });
+  </script>
+</body>
+</html>
