@@ -5,6 +5,7 @@ import io
 import logging
 import re
 import zipfile
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from .market_intelligence import (
 from .photo_validation import validate_photo
 from .services.expansion import CurrencyService, I18nService, ComplianceService, GeoService, TaxService
 from .services.expansion.compliance_service import ConsentRecord
+from .grading_challenge import grading_challenge
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
@@ -695,6 +697,149 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
             }
         except Exception as err:
             raise HTTPException(503, "Service unavailable")
+
+    # Grading Challenge Endpoints
+    @app.get("/api/grading-challenge/quiz")
+    def get_quiz(count: int = 5, difficulty: str = "mixed"):
+        """Get a quiz sequence with questions."""
+        try:
+            if count < 1 or count > 20:
+                count = 5
+            if difficulty not in ["beginner", "intermediate", "advanced", "mixed"]:
+                difficulty = "mixed"
+
+            questions = grading_challenge.get_quiz_sequence(count, difficulty)
+            return {
+                "data": {
+                    "quiz_id": str(uuid.uuid4()),
+                    "questions": questions,
+                    "total_questions": len(questions),
+                    "difficulty": difficulty
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get quiz: {err}")
+            raise HTTPException(500, "Failed to get quiz")
+
+    @app.post("/api/grading-challenge/check-answer")
+    def check_answer_endpoint(question_id: str, selected_value: str):
+        """Check if an answer is correct."""
+        try:
+            if not question_id or not selected_value:
+                raise HTTPException(400, "Missing question_id or selected_value")
+
+            result = grading_challenge.check_answer(question_id, selected_value)
+
+            if "error" in result:
+                raise HTTPException(400, result["error"])
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Failed to check answer: {err}")
+            raise HTTPException(500, "Failed to check answer")
+
+    @app.post("/api/grading-challenge/save-score")
+    def save_score_endpoint(request: Request, user_id: str = None, score: int = 0,
+                           total: int = 0, difficulty: str = "mixed", questions: list = None):
+        """Save quiz score."""
+        try:
+            if not user_id:
+                user_id = request.client.host if request.client else "anonymous"
+            if score < 0 or total <= 0:
+                raise HTTPException(400, "Invalid score or total")
+
+            if questions is None:
+                questions = []
+
+            stats = grading_challenge.save_score(user_id, score, total, difficulty, questions)
+
+            return {
+                "data": {
+                    "saved": True,
+                    "user_stats": stats
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Failed to save score: {err}")
+            raise HTTPException(500, "Failed to save score")
+
+    @app.get("/api/grading-challenge/stats")
+    def get_stats_endpoint(request: Request, user_id: str = None):
+        """Get user's statistics."""
+        try:
+            if not user_id:
+                user_id = request.client.host if request.client else "anonymous"
+
+            stats = grading_challenge.get_user_stats(user_id)
+
+            return {
+                "data": stats,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get stats: {err}")
+            raise HTTPException(500, "Failed to get stats")
+
+    @app.get("/api/grading-challenge/leaderboard")
+    def get_leaderboard_endpoint(limit: int = 10):
+        """Get leaderboard."""
+        try:
+            if limit < 1 or limit > 100:
+                limit = 10
+
+            leaderboard = grading_challenge.get_leaderboard(limit)
+
+            return {
+                "data": {
+                    "leaderboard": leaderboard,
+                    "count": len(leaderboard)
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get leaderboard: {err}")
+            raise HTTPException(500, "Failed to get leaderboard")
+
+    @app.get("/api/grading-challenge/categories")
+    def get_categories_endpoint():
+        """Get available question categories."""
+        try:
+            categories = grading_challenge.get_categories()
+            return {
+                "data": {
+                    "categories": categories,
+                    "count": len(categories)
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get categories: {err}")
+            raise HTTPException(500, "Failed to get categories")
+
+    @app.get("/api/grading-challenge/difficulties")
+    def get_difficulties_endpoint():
+        """Get available difficulty levels."""
+        try:
+            difficulties = grading_challenge.get_difficulties()
+            return {
+                "data": {
+                    "difficulties": difficulties,
+                    "count": len(difficulties)
+                },
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except Exception as err:
+            logger.error(f"Failed to get difficulties: {err}")
+            raise HTTPException(500, "Failed to get difficulties")
 
     dataset_api.register(app, store)
 
