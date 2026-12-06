@@ -1,0 +1,75 @@
+/* GradeForge Design Tokens - Master Color Palette */
+:root {
+  /* Primary Colors */
+  --color-background-primary: #F7F8FC;
+  --color-background-secondary: #EEF1F7;
+  --color-background-card: #FFFFFF;
+
+  /* Text Colors */
+  --color-text-primary: #0F1220;
+  --color-text-secondary: #3E435E;
+  --color-text-muted: #6B7280;
+
+  /* Brand Colors */
+  --color-emerald-primary: #0B8A6C;
+  --color-emerald-light: #5ABF9E;
+  --color-blue-electric: #538BED;
+  --color-violet: #966FFE;
+  --color-pink-holographic: #DF6BAD;
+  --color-gold: #F6CB59;
+
+  /* Utility Colors */
+  --color-border: #E3E6EE;
+  --color-error: #E4573D;
+
+  /* Brand Gradient */
+  --gradient-brand: linear-gradient(110deg, #0B8A6C 0%, #0FA182 15%, #299AD0 25%, #538BED 45%, #966FFE 70%, #DF6BAD 100%);
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Sizing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+  --spacing-4xl: 64px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.16);
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  /* Z-index */
+  --z-dropdown: 100;
+  --z-sticky: 50;
+  --z-fixed: 200;
+  --z-modal: 300;
+}
+
+/* Legacy compatibility */
+:root {
+  --color-primary: #0B8A6C;
+  --color-secondary: #538BED;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #EEF1F7;
+  --color-text: #0F1220;
+  --color-text-muted: #6B7280;
+}
