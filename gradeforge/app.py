@@ -36,6 +36,7 @@ from .photo_validation import validate_photo
 from .services.expansion import CurrencyService, I18nService, ComplianceService, GeoService, TaxService
 from .services.expansion.compliance_service import ConsentRecord
 from .grading_challenge import grading_challenge
+from .grading_tools import centering_calculator, corner_assessor, surface_analyzer, edge_evaluator, grading_tools
 
 MAX_FILE_BYTES = 30 * 1024 * 1024
 MAX_ZIP_UNCOMPRESSED = 600 * 1024 * 1024
@@ -840,6 +841,102 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         except Exception as err:
             logger.error(f"Failed to get difficulties: {err}")
             raise HTTPException(500, "Failed to get difficulties")
+
+    # Grading Tools Endpoints
+    @app.get("/api/grading-tools/centering")
+    def calculate_centering(left_border: float, right_border: float):
+        """Calculate centering ratio."""
+        try:
+            if left_border < 0 or right_border < 0:
+                raise HTTPException(400, "Border values must be non-negative")
+
+            result = centering_calculator.calculate_ratio(left_border, right_border)
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Centering calculation failed: {err}")
+            raise HTTPException(500, "Centering calculation failed")
+
+    @app.get("/api/grading-tools/corners")
+    def assess_corners(condition: str, affected_corners: int = 1):
+        """Assess corner condition."""
+        try:
+            if condition not in ["sharp", "slight_rounding", "moderate_rounding", "heavy_rounding", "creased"]:
+                raise HTTPException(400, "Invalid corner condition")
+
+            result = corner_assessor.assess_corners(condition, affected_corners)
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Corner assessment failed: {err}")
+            raise HTTPException(500, "Corner assessment failed")
+
+    @app.get("/api/grading-tools/surface")
+    def analyze_surface(defect_type: str, number_of_defects: int = 1):
+        """Analyze surface condition."""
+        try:
+            if defect_type not in ["pristine", "minor_print_spots", "print_spots", "scratches", "heavy_wear"]:
+                raise HTTPException(400, "Invalid defect type")
+
+            result = surface_analyzer.analyze_surface(defect_type, number_of_defects)
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Surface analysis failed: {err}")
+            raise HTTPException(500, "Surface analysis failed")
+
+    @app.get("/api/grading-tools/edges")
+    def evaluate_edges(condition: str):
+        """Evaluate edge condition."""
+        try:
+            if condition not in ["clean", "minor_spotting", "spotting", "heavy_spotting", "dark_edges"]:
+                raise HTTPException(400, "Invalid edge condition")
+
+            result = edge_evaluator.evaluate_edges(condition)
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Edge evaluation failed: {err}")
+            raise HTTPException(500, "Edge evaluation failed")
+
+    @app.post("/api/grading-tools/overall-grade")
+    def calculate_overall_grade(centering: int, corners: int, surface: int, edges: int):
+        """Calculate overall PSA grade from components."""
+        try:
+            if not all(1 <= s <= 10 for s in [centering, corners, surface, edges]):
+                raise HTTPException(400, "Component scores must be between 1 and 10")
+
+            result = grading_tools.calculate_overall_grade(centering, corners, surface, edges)
+
+            return {
+                "data": result,
+                "meta": {"timestamp": datetime.now().isoformat()}
+            }
+        except HTTPException:
+            raise
+        except Exception as err:
+            logger.error(f"Grade calculation failed: {err}")
+            raise HTTPException(500, "Grade calculation failed")
 
     dataset_api.register(app, store)
 
