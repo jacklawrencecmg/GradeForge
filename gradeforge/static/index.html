@@ -81,12 +81,143 @@
   <link rel="stylesheet" href="/static/components.css">
 
   <style>
-    /* Hero Section */
-    .hero {
-      background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
-      padding: var(--space-32) var(--space-16);
-      text-align: center;
+    /* ===== HOLOGRAPHIC DESIGN SYSTEM ===== */
+
+    /* Signature Brand Gradient */
+    :root {
+      --brand-gradient: linear-gradient(110deg, #0B8A6C 0%, #299AD0 25%, #538BED 45%, #966FFE 70%, #DF6BAD 100%);
+      --holographic-opacity: 0.08;
+    }
+
+    /* ===== STICKY HEADER ===== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+      padding: var(--space-16) 0;
+    }
+
+    .sticky-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      transition: transform 0.3s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: var(--space-24);
+      align-items: center;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
       position: relative;
+    }
+
+    .nav-link:hover {
+      color: var(--color-primary);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--brand-gradient);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--space-12);
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-8);
+    }
+
+    .menu-toggle span {
+      width: 24px;
+      height: 2px;
+      background: var(--color-text);
+      transition: all 0.3s ease;
+    }
+
+    /* Mobile Menu */
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        background: white;
+        border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+        padding: var(--space-16);
+      }
+
+      .nav-menu.open {
+        display: flex;
+      }
+
+      .menu-toggle.open span:nth-child(1) {
+        transform: rotate(45deg) translate(10px, 10px);
+      }
+
+      .menu-toggle.open span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .menu-toggle.open span:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -7px);
+      }
+    }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      position: relative;
+      padding: var(--space-64) var(--space-16) var(--space-48);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(245, 250, 255, 0.5) 100%);
       overflow: hidden;
     }
 
@@ -94,42 +225,52 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse at 20% 50%, rgba(76, 194, 255, 0.1) 0%, transparent 50%),
-                  radial-gradient(ellipse at 80% 80%, rgba(76, 194, 255, 0.05) 0%, transparent 50%);
+      background:
+        radial-gradient(ellipse 600px 600px at 20% 50%, rgba(11, 138, 108, var(--holographic-opacity)) 0%, transparent 50%),
+        radial-gradient(ellipse 400px 400px at 80% 80%, rgba(223, 107, 173, var(--holographic-opacity)) 0%, transparent 50%);
       pointer-events: none;
     }
 
     .hero-content {
       position: relative;
       z-index: 1;
-      max-width: 900px;
+      max-width: 1000px;
       margin: 0 auto;
+      text-align: center;
     }
 
     .hero-eyebrow {
-      font-size: var(--font-size-sm);
+      display: inline-block;
+      background: rgba(90, 191, 158, 0.15);
       color: var(--color-primary);
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: var(--space-16);
+      padding: var(--space-8) var(--space-16);
+      border-radius: 20px;
+      font-size: 0.85rem;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: var(--space-24);
     }
 
     .hero h1 {
-      font-size: clamp(2.5rem, 8vw, 3.5rem);
-      font-weight: 700;
-      margin: 0 0 var(--space-16) 0;
-      background: linear-gradient(135deg, #fff 0%, #d0e0ff 100%);
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      margin: 0 0 var(--space-24) 0;
+      background: var(--brand-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      line-height: 1.1;
     }
 
     .hero-subtitle {
-      font-size: var(--font-size-lg);
+      font-size: clamp(1rem, 2vw, 1.25rem);
       color: var(--color-text-muted);
-      margin: 0 0 var(--space-32) 0;
+      max-width: 700px;
+      margin: 0 auto var(--space-32);
       line-height: 1.6;
+      font-weight: 500;
     }
 
     .hero-ctas {
@@ -137,240 +278,741 @@
       gap: var(--space-16);
       flex-wrap: wrap;
       justify-content: center;
-      margin-bottom: var(--space-24);
+      margin-bottom: var(--space-32);
+    }
+
+    .hero-ctas .btn {
+      padding: var(--space-14) var(--space-32);
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--brand-gradient);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(76, 194, 255, 0.3);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--color-primary);
+      border: 2px solid rgba(76, 194, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.05);
     }
 
     .trust-indicators {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: var(--space-24);
-      justify-content: center;
-      flex-wrap: wrap;
       margin-top: var(--space-32);
-      padding-top: var(--space-24);
+      padding-top: var(--space-32);
       border-top: 1px solid rgba(76, 194, 255, 0.2);
     }
 
     .trust-item {
       text-align: center;
-      font-size: var(--font-size-sm);
     }
 
     .trust-number {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--color-primary);
-    }
-
-    /* Sample Results Section */
-    .sample-results {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: var(--space-24);
-      margin: var(--space-32) 0;
-    }
-
-    .result-card {
-      background: var(--color-surface-secondary);
-      border: 1px solid rgba(76, 194, 255, 0.2);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
-      transition: all 0.3s ease;
-    }
-
-    .result-card:hover {
-      border-color: var(--color-primary);
-      box-shadow: 0 8px 32px rgba(76, 194, 255, 0.1);
-      transform: translateY(-4px);
-    }
-
-    .result-label {
-      font-size: var(--font-size-xs);
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: var(--space-12);
-    }
-
-    .grade-display {
-      font-size: 3rem;
-      font-weight: 700;
-      color: var(--color-primary);
-      margin: var(--space-16) 0;
-    }
-
-    .grade-confidence {
-      font-size: var(--font-size-sm);
-      color: var(--color-text-muted);
-    }
-
-    /* Stats Section */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--space-24);
-      margin: var(--space-32) 0;
-    }
-
-    .stat-card {
-      background: var(--color-surface);
-      border: 1px solid rgba(76, 194, 255, 0.2);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
-      text-align: center;
-    }
-
-    .stat-number {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--color-primary), #64b5f6);
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: var(--brand-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      display: block;
+      margin-bottom: var(--space-4);
     }
 
-    .stat-label {
-      font-size: var(--font-size-sm);
+    .trust-label {
+      font-size: 0.9rem;
       color: var(--color-text-muted);
-      margin-top: var(--space-12);
+      font-weight: 500;
     }
 
-    /* Features Grid */
-    .features-grid {
+    /* ===== SAMPLE GRADING REPORT ===== */
+    .section {
+      padding: var(--space-64) var(--space-16);
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: var(--space-32);
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    .sample-report {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .sample-report-header {
+      padding: var(--space-32);
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.05), rgba(76, 194, 255, 0.02));
+      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
+      text-align: center;
+    }
+
+    .card-display {
+      font-size: 3rem;
+      margin-bottom: var(--space-16);
+    }
+
+    .centering-ratios {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: var(--space-24);
-      margin: var(--space-32) 0;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      margin: var(--space-24) 0;
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
     }
 
-    .feature-box {
-      background: var(--color-surface);
+    .ratio-item {
+      text-align: center;
+      padding: var(--space-12);
+      background: white;
+      border-radius: 8px;
       border: 1px solid rgba(76, 194, 255, 0.1);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
+    }
+
+    .ratio-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      display: block;
+      margin: var(--space-8) 0;
+    }
+
+    .sample-report-body {
+      padding: var(--space-32);
+    }
+
+    .grade-estimate {
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin-bottom: var(--space-16);
+    }
+
+    .estimate-label {
+      text-align: center;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      margin-bottom: var(--space-24);
+    }
+
+    .value-range {
+      text-align: center;
+      padding: var(--space-16);
+      background: rgba(90, 191, 158, 0.1);
+      border-radius: 8px;
+      margin-bottom: var(--space-24);
+    }
+
+    .value-range-title {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+    }
+
+    .value-range-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--color-primary);
+    }
+
+    .cta-button {
+      width: 100%;
+      padding: var(--space-14);
+      background: var(--brand-gradient);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
       transition: all 0.3s ease;
     }
 
-    .feature-box:hover {
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(76, 194, 255, 0.2);
+    }
+
+    /* ===== STATISTICS SECTION ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-24);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.15);
+      border-radius: 16px;
+      padding: var(--space-32);
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(76, 194, 255, 0.05), transparent);
+      pointer-events: none;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(76, 194, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(76, 194, 255, 0.1);
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 900;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: var(--space-12);
+    }
+
+    .stat-label {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ===== EDUCATION PILLS ===== */
+    .education-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-12);
+      max-width: 1000px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+
+    .education-pill {
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: 24px;
+      padding: var(--space-12) var(--space-20);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--color-text);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .education-pill:hover {
+      border-color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.05);
+      transform: translateY(-2px);
+    }
+
+    /* ===== FEATURE CARDS ===== */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-24);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.15);
+      border-radius: 16px;
+      padding: var(--space-28);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 100% 0%, rgba(76, 194, 255, 0.08), transparent);
+      pointer-events: none;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(76, 194, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(76, 194, 255, 0.12);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--space-16);
+      display: block;
+    }
+
+    .feature-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: var(--space-12);
+      color: var(--color-text);
+    }
+
+    .feature-desc {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin-bottom: var(--space-16);
+    }
+
+    .feature-link {
+      display: inline-block;
+      color: var(--color-primary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .feature-link:hover {
+      transform: translateX(4px);
+    }
+
+    /* ===== GRADING CHALLENGE GAME ===== */
+    .game-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: 20px;
+      padding: var(--space-32);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: var(--space-24);
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: var(--space-8);
+      justify-content: center;
+      margin-bottom: var(--space-24);
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(76, 194, 255, 0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .progress-dot.active {
+      background: var(--color-primary);
+      transform: scale(1.3);
+    }
+
+    .progress-dot.completed {
+      background: rgba(90, 191, 158, 0.6);
+    }
+
+    .game-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--space-12);
+    }
+
+    .game-subtitle {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+    }
+
+    .card-sample {
+      text-align: center;
+      padding: var(--space-24);
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.05), rgba(76, 194, 255, 0.02));
+      border-radius: 12px;
+      margin: var(--space-24) 0;
+      font-size: 3rem;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--space-20);
+      text-align: center;
+    }
+
+    .game-options {
+      display: grid;
+      gap: var(--space-12);
+      margin-bottom: var(--space-24);
+    }
+
+    .option-button {
+      padding: var(--space-14);
+      background: white;
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .option-button:hover {
       border-color: var(--color-primary);
       background: rgba(76, 194, 255, 0.05);
     }
 
-    .feature-icon {
-      font-size: 2rem;
+    .option-button.selected {
+      background: var(--brand-gradient);
+      color: white;
+      border-color: transparent;
+    }
+
+    .option-button.correct {
+      background: rgba(90, 191, 158, 0.2);
+      border-color: rgba(90, 191, 158, 0.5);
+      color: var(--color-primary);
+    }
+
+    .option-button.incorrect {
+      background: rgba(217, 48, 37, 0.1);
+      border-color: rgba(217, 48, 37, 0.3);
+      color: #d93025;
+    }
+
+    .feedback-message {
+      padding: var(--space-16);
+      border-radius: 8px;
       margin-bottom: var(--space-16);
+      font-size: 0.95rem;
+      text-align: center;
     }
 
-    .feature-title {
-      font-size: var(--font-size-md);
+    .feedback-correct {
+      background: rgba(90, 191, 158, 0.1);
+      color: var(--color-primary);
+      border: 1px solid rgba(90, 191, 158, 0.3);
+    }
+
+    .feedback-incorrect {
+      background: rgba(217, 48, 37, 0.1);
+      color: #d93025;
+      border: 1px solid rgba(217, 48, 37, 0.3);
+    }
+
+    .game-button {
+      width: 100%;
+      padding: var(--space-12);
+      background: var(--brand-gradient);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
       font-weight: 600;
-      margin-bottom: var(--space-12);
+      cursor: pointer;
+      transition: all 0.3s ease;
     }
 
-    .feature-desc {
-      font-size: var(--font-size-sm);
-      color: var(--color-text-muted);
-      line-height: 1.6;
+    .game-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(76, 194, 255, 0.2);
     }
 
-    /* Steps Section */
-    .steps-container {
+    .game-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--space-24);
-      margin: var(--space-32) 0;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-28);
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
-    .step {
+    .step-card {
       position: relative;
-      padding-left: var(--space-24);
+      padding-left: var(--space-20);
     }
 
     .step-number {
       position: absolute;
       left: 0;
       top: 0;
-      width: 40px;
-      height: 40px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--color-primary), #64b5f6);
+      background: var(--brand-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      color: #fff;
-      font-size: var(--font-size-md);
+      font-weight: 800;
+      color: white;
+      font-size: 1.5rem;
     }
 
     .step-title {
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 700;
       margin-bottom: var(--space-12);
     }
 
     .step-desc {
-      font-size: var(--font-size-sm);
+      font-size: 0.95rem;
       color: var(--color-text-muted);
       line-height: 1.6;
     }
 
-    /* Category Grid */
+    /* ===== GRADING CATEGORIES ===== */
     .category-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--space-16);
-      margin: var(--space-32) 0;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-24);
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
-    .category-item {
-      background: var(--color-surface);
-      border: 1px solid rgba(76, 194, 255, 0.1);
-      border-radius: var(--radius-md);
-      padding: var(--space-16);
-      text-align: center;
+    .category-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid rgba(76, 194, 255, 0.15);
+      padding: var(--space-28);
       transition: all 0.3s ease;
-      cursor: pointer;
+      position: relative;
+      overflow: hidden;
     }
 
-    .category-item:hover {
-      border-color: var(--color-primary);
-      background: rgba(76, 194, 255, 0.05);
-      transform: translateY(-2px);
+    .category-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .category-card.centering::before {
+      background: linear-gradient(to bottom, #0B8A6C, #5ABF9E);
+    }
+
+    .category-card.corners::before {
+      background: linear-gradient(to bottom, #F6CB59, #FDD835);
+    }
+
+    .category-card.edges::before {
+      background: linear-gradient(to bottom, #DF6BAD, #E91E63);
+    }
+
+    .category-card.surface::before {
+      background: linear-gradient(to bottom, #538BED, #299AD0);
+    }
+
+    .category-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(76, 194, 255, 0.12);
+    }
+
+    .category-card:hover::before {
+      width: 8px;
     }
 
     .category-icon {
-      font-size: 2rem;
-      margin-bottom: var(--space-12);
+      font-size: 2.5rem;
+      margin-bottom: var(--space-16);
     }
 
     .category-name {
-      font-size: var(--font-size-sm);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: var(--space-12);
+    }
+
+    .category-desc {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== ANALYSIS RESULTS ===== */
+    .analysis-section {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.2);
+      border-radius: 20px;
+      padding: var(--space-40);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .analysis-header {
+      text-align: center;
+      margin-bottom: var(--space-32);
+    }
+
+    .grade-estimate-large {
+      font-size: 4rem;
+      font-weight: 900;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: var(--space-12);
+    }
+
+    .confidence-score {
+      font-size: 1rem;
+      color: var(--color-text-muted);
       font-weight: 500;
     }
 
-    /* Article Grid */
-    .articles-grid {
+    .assessment-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: var(--space-24);
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-20);
       margin: var(--space-32) 0;
     }
 
-    .article-card {
-      background: var(--color-surface);
+    .assessment-item {
+      background: rgba(76, 194, 255, 0.05);
       border: 1px solid rgba(76, 194, 255, 0.1);
-      border-radius: var(--radius-lg);
+      border-radius: 12px;
+      padding: var(--space-16);
+      text-align: center;
+    }
+
+    .assessment-label {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+    }
+
+    .assessment-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .recommendation {
+      margin-top: var(--space-24);
+      padding: var(--space-20);
+      background: rgba(90, 191, 158, 0.1);
+      border-left: 4px solid var(--color-primary);
+      border-radius: 8px;
+    }
+
+    .recommendation-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: var(--space-8);
+    }
+
+    .recommendation-text {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== SUPPORTED CATEGORIES ===== */
+    .supported-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-16);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .supported-item {
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.15);
+      border-radius: 12px;
+      padding: var(--space-24);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .supported-item:hover {
+      border-color: rgba(76, 194, 255, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .supported-icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--space-12);
+    }
+
+    .supported-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    /* ===== ARTICLES SECTION ===== */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--space-24);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .article-card {
+      background: white;
+      border: 1px solid rgba(76, 194, 255, 0.15);
+      border-radius: 16px;
       overflow: hidden;
       transition: all 0.3s ease;
     }
 
-    .article-card:hover {
-      border-color: var(--color-primary);
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(76, 194, 255, 0.1);
-    }
-
     .article-header {
-      height: 200px;
-      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
+      height: 180px;
+      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.02));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -378,181 +1020,275 @@
       border-bottom: 1px solid rgba(76, 194, 255, 0.1);
     }
 
-    .article-content {
+    .article-body {
       padding: var(--space-24);
     }
 
-    .article-meta {
-      font-size: var(--font-size-xs);
-      color: var(--color-text-muted);
+    .article-category {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-primary);
+      background: rgba(76, 194, 255, 0.1);
+      padding: var(--space-6) var(--space-12);
+      border-radius: 12px;
       margin-bottom: var(--space-12);
     }
 
     .article-title {
-      font-size: var(--font-size-md);
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 700;
       margin-bottom: var(--space-12);
+      color: var(--color-text);
     }
 
     .article-desc {
-      font-size: var(--font-size-sm);
+      font-size: 0.95rem;
       color: var(--color-text-muted);
       line-height: 1.6;
       margin-bottom: var(--space-16);
     }
 
     .article-link {
+      display: inline-block;
       color: var(--color-primary);
+      font-weight: 600;
       text-decoration: none;
-      font-weight: 500;
       transition: all 0.3s ease;
     }
 
     .article-link:hover {
-      gap: var(--space-8);
+      transform: translateX(4px);
     }
 
-    /* Transparency Panel */
+    .article-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(76, 194, 255, 0.12);
+    }
+
+    /* ===== TRANSPARENCY PANEL ===== */
     .transparency-panel {
-      background: rgba(76, 194, 255, 0.05);
-      border: 1px solid rgba(76, 194, 255, 0.2);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
-      margin: var(--space-32) 0;
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border: 2px solid rgba(76, 194, 255, 0.2);
+      border-radius: 20px;
+      padding: var(--space-40);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .transparency-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--brand-gradient));
+      opacity: 0.03;
+      pointer-events: none;
+    }
+
+    .transparency-content {
+      position: relative;
+      z-index: 1;
     }
 
     .transparency-title {
-      font-size: var(--font-size-lg);
-      font-weight: 600;
-      margin-bottom: var(--space-16);
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: var(--space-24);
+      text-align: center;
     }
 
     .transparency-list {
       list-style: none;
       padding: 0;
       margin: 0;
+      display: grid;
+      gap: var(--space-16);
     }
 
     .transparency-item {
-      padding: var(--space-12) 0;
-      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
-      font-size: var(--font-size-sm);
-      color: var(--color-text-muted);
+      padding: var(--space-16);
+      background: rgba(76, 194, 255, 0.05);
+      border: 1px solid rgba(76, 194, 255, 0.1);
+      border-radius: 8px;
+      font-size: 0.95rem;
       line-height: 1.6;
+      color: var(--color-text-muted);
     }
 
-    .transparency-item:last-child {
-      border-bottom: none;
-    }
-
-    /* Accordion */
-    .accordion {
-      border-top: 1px solid rgba(76, 194, 255, 0.1);
-      margin: var(--space-32) 0;
-    }
-
-    .accordion-item {
-      border-bottom: 1px solid rgba(76, 194, 255, 0.1);
-    }
-
-    .accordion-button {
-      width: 100%;
-      padding: var(--space-20) var(--space-24);
-      background: none;
-      border: none;
-      text-align: left;
-      font-size: var(--font-size-md);
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .transparency-item strong {
       color: var(--color-text);
-      transition: all 0.3s ease;
     }
 
-    .accordion-button:hover {
-      color: var(--color-primary);
+    /* ===== FOOTER ===== */
+    .footer {
+      background: rgba(0, 0, 0, 0.02);
+      border-top: 1px solid rgba(76, 194, 255, 0.1);
+      padding: var(--space-48) var(--space-16) var(--space-24);
+      margin-top: var(--space-80);
     }
 
-    .accordion-button::after {
-      content: '▼';
-      font-size: 0.75rem;
-      transition: transform 0.3s ease;
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-32);
+      max-width: 1200px;
+      margin: 0 auto var(--space-32);
     }
 
-    .accordion-button[aria-expanded="true"]::after {
-      transform: rotate(180deg);
-    }
-
-    .accordion-content {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease;
-      padding: 0 var(--space-24);
-    }
-
-    .accordion-content.open {
-      max-height: 500px;
-      padding: var(--space-24);
-    }
-
-    .accordion-text {
-      font-size: var(--font-size-sm);
-      color: var(--color-text-muted);
-      line-height: 1.6;
-    }
-
-    /* Upload Section */
-    .upload-section {
-      background: linear-gradient(135deg, rgba(76, 194, 255, 0.1), rgba(76, 194, 255, 0.05));
-      border: 2px dashed rgba(76, 194, 255, 0.3);
-      border-radius: var(--radius-lg);
-      padding: var(--space-32) var(--space-24);
-      text-align: center;
-      transition: all 0.3s ease;
-      cursor: pointer;
-    }
-
-    .upload-section:hover {
-      border-color: var(--color-primary);
-      background: linear-gradient(135deg, rgba(76, 194, 255, 0.15), rgba(76, 194, 255, 0.08));
-    }
-
-    .upload-icon {
-      font-size: 3rem;
+    .footer-section h4 {
+      font-size: 1rem;
+      font-weight: 700;
       margin-bottom: var(--space-16);
+      color: var(--color-text);
     }
 
-    .upload-title {
-      font-size: var(--font-size-lg);
-      font-weight: 600;
-      margin-bottom: var(--space-12);
-    }
-
-    .upload-desc {
-      font-size: var(--font-size-sm);
+    .footer-section a {
+      display: block;
       color: var(--color-text-muted);
-      margin-bottom: var(--space-24);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: var(--space-10);
+      transition: all 0.3s ease;
     }
 
-    .upload-input {
-      display: none;
+    .footer-section a:hover {
+      color: var(--color-primary);
+      transform: translateX(4px);
     }
 
-    /* Responsive */
+    .footer-bottom {
+      text-align: center;
+      padding-top: var(--space-24);
+      border-top: 1px solid rgba(76, 194, 255, 0.1);
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-16);
+    }
+
+    /* ===== RESPONSIVE ===== */
     @media (max-width: 768px) {
+      .hero {
+        padding: var(--space-40) var(--space-16) var(--space-32);
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
       .hero-ctas {
         flex-direction: column;
       }
 
-      .sample-results {
-        grid-template-columns: 1fr;
+      .hero-ctas .btn {
+        width: 100%;
+      }
+
+      .section {
+        padding: var(--space-40) var(--space-16);
+      }
+
+      .section-title {
+        font-size: 1.75rem;
       }
 
       .trust-indicators {
-        flex-direction: column;
-        gap: var(--space-16);
+        grid-template-columns: 1fr;
+      }
+
+      .sample-report {
+        margin: 0 -16px;
+        border-radius: 0;
+      }
+
+      .header-actions {
+        display: none;
+      }
+
+      .sticky-header .container {
+        flex-wrap: wrap;
+      }
+
+      .education-pills {
+        gap: var(--space-8);
+      }
+
+      .education-pill {
+        font-size: 0.85rem;
+        padding: var(--space-10) var(--space-16);
+      }
+
+      .analysis-section {
+        padding: var(--space-24);
+      }
+
+      .grade-estimate-large {
+        font-size: 2.5rem;
+      }
+
+      .transparency-panel {
+        padding: var(--space-24);
+      }
+
+      .transparency-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 {
+        font-size: 1.75rem;
+      }
+
+      .hero-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .grade-estimate {
+        font-size: 2.5rem;
+      }
+
+      .grade-estimate-large {
+        font-size: 2rem;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+      }
+
+      .step-number {
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+      }
+
+      .step-card {
+        padding-left: var(--space-16);
+      }
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @supports (-webkit-backdrop-filter: blur(10px)) {
+      .sticky-header {
+        background: rgba(255, 255, 255, 0.85);
+        -webkit-backdrop-filter: blur(10px);
       }
     }
   </style>
@@ -561,30 +1297,25 @@
   <!-- Header/Navigation -->
   <header class="sticky-header">
     <div class="container">
-      <div class="header-content">
-        <a href="/" class="logo">
-          <span class="logo-text">GradeForge</span>
-        </a>
+      <a href="/" class="logo">GradeForge</a>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
-          <span></span>
-          <span></span>
-          <span></span>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="#tools" class="nav-link">Tools</a>
+        <a href="#learn" class="nav-link">Learn</a>
+        <a href="#categories" class="nav-link">Card Types</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary" onclick="document.getElementById('uploadSection').scrollIntoView({behavior: 'smooth'})">
+          Start Grading
         </button>
-
-        <nav class="nav-menu" id="navMenu">
-          <a href="/technology.html" class="nav-link">⚛️ Technology</a>
-          <a href="#tools" class="nav-link">Tools</a>
-          <a href="#categories" class="nav-link">Card Types</a>
-          <a href="#guides" class="nav-link">Learn</a>
-          <a href="#faq" class="nav-link">FAQ</a>
-        </nav>
-
-        <div class="header-actions">
-          <button class="btn btn-secondary" onclick="document.getElementById('uploadSection').scrollIntoView({behavior: 'smooth'})">
-            Start Grading
-          </button>
-        </div>
       </div>
     </div>
   </header>
@@ -593,9 +1324,9 @@
     <!-- Hero Section -->
     <section class="hero">
       <div class="hero-content">
-        <div class="hero-eyebrow">⚛️ Quantum AI - Elite Analysis Engine</div>
-        <h1>Professional Grade Analysis<br>Powered by Quantum Computing</h1>
-        <p class="hero-subtitle">11-method ensemble + 8 quantum algorithms. Centering detection (±0.3mm), defect analysis (100+ types), and ROI calculations. The most advanced card grading platform ever built.</p>
+        <div class="hero-eyebrow">🎯 Quantum AI Analysis</div>
+        <h1>Professional Card Grading<br>Powered by AI</h1>
+        <p class="hero-subtitle">Precision centering detection, comprehensive defect analysis, and market value projections. The most advanced card grading platform built for collectors and investors.</p>
 
         <div class="hero-ctas">
           <button class="btn btn-primary" onclick="document.getElementById('uploadSection').scrollIntoView({behavior: 'smooth'})">
@@ -608,315 +1339,383 @@
 
         <div class="trust-indicators">
           <div class="trust-item">
-            <div class="trust-number">11-Method</div>
-            <div>+ 8 Quantum</div>
+            <div class="trust-number">87%</div>
+            <div class="trust-label">PSA Accuracy</div>
           </div>
           <div class="trust-item">
             <div class="trust-number">±0.3mm</div>
-            <div>Centering Precision</div>
+            <div class="trust-label">Centering Precision</div>
           </div>
           <div class="trust-item">
-            <div class="trust-number">87%</div>
-            <div>PSA Accuracy</div>
+            <div class="trust-number">100+</div>
+            <div class="trust-label">Defect Types</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-number">Free</div>
+            <div class="trust-label">Forever</div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="container">
-      <!-- Sample Results -->
-      <section>
-        <h2 style="margin: var(--space-32) 0 var(--space-24) 0;">Sample Analysis Results</h2>
-        <div class="sample-results">
-          <div class="result-card">
-            <div class="result-label">Projected Grade</div>
-            <div class="grade-display">9.5</div>
-            <div class="grade-confidence">Based on centering (92%) and surface analysis</div>
+    <!-- Sample Grading Report -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Sample Analysis Report</h2>
+        <div class="sample-report">
+          <div class="sample-report-header">
+            <div class="card-display">🎴</div>
+            <h3 style="margin: 0 0 var(--space-16) 0; font-size: 1.25rem;">1987 Topps Michael Jordan #25</h3>
+            <div class="centering-ratios">
+              <div class="ratio-item">
+                <span style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Horizontal</span>
+                <span class="ratio-value">62/38</span>
+              </div>
+              <div class="ratio-item">
+                <span style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Vertical</span>
+                <span class="ratio-value">65/35</span>
+              </div>
+            </div>
           </div>
-          <div class="result-card">
-            <div class="result-label">Centering Precision</div>
-            <div class="grade-display">94%</div>
-            <div class="grade-confidence">Sub-millimeter accuracy detection</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Market Value Range</div>
-            <div class="grade-display">$2,400</div>
-            <div class="grade-confidence">Dynamic ROI analysis included</div>
+          <div class="sample-report-body">
+            <div class="grade-estimate">9</div>
+            <div class="estimate-label">Estimated Grade (Gem Mint - Near Perfect Condition)</div>
+            <div class="value-range">
+              <div class="value-range-title">Projected Market Value</div>
+              <div class="value-range-amount">$8,500 - $12,000</div>
+            </div>
+            <button class="cta-button" onclick="document.getElementById('uploadSection').scrollIntoView({behavior: 'smooth'})">
+              Analyze Your Card
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Key Statistics -->
-      <section style="margin: var(--space-48) 0;">
-        <h2 style="margin-bottom: var(--space-24);">Why Cards Pass PSA 10</h2>
+    <!-- Key Statistics -->
+    <section class="section" style="background: rgba(76, 194, 255, 0.02);">
+      <div class="container">
+        <h2 class="section-title">What Makes a PSA 10?</h2>
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-number">60%</div>
-            <div class="stat-label">Centering Under 60/40</div>
+            <div class="stat-label">Perfect Centering Within PSA 60/40 Standard</div>
           </div>
           <div class="stat-card">
             <div class="stat-number">25%</div>
-            <div class="stat-label">Surface Quality</div>
+            <div class="stat-label">Pristine Surface Quality & Print</div>
           </div>
           <div class="stat-card">
-            <div class="stat-number">10%</div>
-            <div class="stat-label">Corner/Edge Grade</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number">5%</div>
-            <div class="stat-label">Print Errors</div>
+            <div class="stat-number">15%</div>
+            <div class="stat-label">Sharp Corners, Edges & Pristine Condition</div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Free Tools -->
-      <section style="margin: var(--space-48) 0;" id="tools">
-        <h2 style="margin-bottom: var(--space-24);">Free Tools & Calculators</h2>
-        <div class="features-grid">
-          <div class="feature-box">
-            <div class="feature-icon">📐</div>
-            <div class="feature-title">Centering Calculator</div>
-            <div class="feature-desc">Calculate centering ratios and PSA thresholds for any card dimensions</div>
+    <!-- Education Pills -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Quick Learning</h2>
+        <div class="education-pills">
+          <a href="#" class="education-pill">How Card Grading Works</a>
+          <a href="#" class="education-pill">What is Gem Mint 10</a>
+          <a href="#" class="education-pill">Understanding Centering</a>
+          <a href="#" class="education-pill">Is My Card Worth Grading?</a>
+          <a href="#" class="education-pill">PSA vs CGC vs Beckett</a>
+          <a href="#" class="education-pill">Card Conditions Explained</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Tools -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Free Tools & Calculators</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-icon">📐</span>
+            <h3 class="feature-title">Centering Calculator</h3>
+            <p class="feature-desc">Calculate centering ratios and PSA thresholds for any card dimensions</p>
+            <a href="#" class="feature-link">Explore →</a>
           </div>
-          <div class="feature-box">
-            <div class="feature-icon">💰</div>
-            <div class="feature-title">Profitability Calculator</div>
-            <div class="feature-desc">Factor grading fees, market values, and ROI into submission decisions</div>
+          <div class="feature-card">
+            <span class="feature-icon">💰</span>
+            <h3 class="feature-title">Profitability Calculator</h3>
+            <p class="feature-desc">Factor grading fees, market values, and ROI into your decisions</p>
+            <a href="#" class="feature-link">Explore →</a>
           </div>
-          <div class="feature-box">
-            <div class="feature-icon">📊</div>
-            <div class="feature-title">Grading Standards</div>
-            <div class="feature-desc">Reference complete PSA grading scale and centering standards</div>
+          <div class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h3 class="feature-title">Grading Standards Reference</h3>
+            <p class="feature-desc">Complete PSA grading scale and centering standards guide</p>
+            <a href="#" class="feature-link">Explore →</a>
           </div>
-          <div class="feature-box">
-            <div class="feature-icon">⚡</div>
-            <div class="feature-title">Batch Analysis</div>
-            <div class="feature-desc">Analyze up to 100 cards simultaneously for comprehensive collection assessment</div>
+          <div class="feature-card">
+            <span class="feature-icon">⚡</span>
+            <h3 class="feature-title">Batch Analysis</h3>
+            <p class="feature-desc">Analyze up to 100 cards simultaneously for collections</p>
+            <a href="#" class="feature-link">Explore →</a>
           </div>
-          <div class="feature-box">
-            <div class="feature-icon">📈</div>
-            <div class="feature-title">Market Intelligence</div>
-            <div class="feature-desc">Real-time grading trends and market data for informed decisions</div>
+          <div class="feature-card">
+            <span class="feature-icon">📈</span>
+            <h3 class="feature-title">Market Intelligence</h3>
+            <p class="feature-desc">Real-time grading trends and market data insights</p>
+            <a href="#" class="feature-link">Explore →</a>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">🎓</span>
+            <h3 class="feature-title">Educational Guides</h3>
+            <p class="feature-desc">Comprehensive resources for collectors of all levels</p>
+            <a href="#" class="feature-link">Explore →</a>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- How It Works -->
-      <section style="margin: var(--space-48) 0;" id="howItWorks">
-        <h2 style="margin-bottom: var(--space-24);">How It Works</h2>
-        <div class="steps-container">
-          <div class="step">
+    <!-- Interactive Grading Challenge -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Test Your Grading Knowledge</h2>
+        <div class="game-container">
+          <div class="game-header">
+            <div class="progress-dots">
+              <div class="progress-dot active" id="dot-0"></div>
+              <div class="progress-dot" id="dot-1"></div>
+              <div class="progress-dot" id="dot-2"></div>
+              <div class="progress-dot" id="dot-3"></div>
+              <div class="progress-dot" id="dot-4"></div>
+            </div>
+            <h3 class="game-title">Grading Challenge</h3>
+            <p class="game-subtitle">Can you spot the grade? <span id="questionNumber">Question 1 of 5</span></p>
+          </div>
+
+          <div class="card-sample" id="cardSample">🎴</div>
+
+          <div class="question-text" id="questionText">
+            What centering ratio do you see?
+          </div>
+
+          <div class="game-options" id="gameOptions">
+            <button class="option-button" onclick="selectOption(this)">60/40 - Near Perfect</button>
+            <button class="option-button" onclick="selectOption(this)">70/30 - Off-Center</button>
+            <button class="option-button" onclick="selectOption(this)">50/50 - Perfectly Centered</button>
+            <button class="option-button" onclick="selectOption(this)">55/45 - Slightly Off</button>
+          </div>
+
+          <div id="feedbackArea"></div>
+
+          <button class="game-button" id="nextButton" onclick="nextQuestion()" style="display: none;">
+            Next Question
+          </button>
+          <button class="game-button" id="restartButton" onclick="restartGame()" style="display: none;">
+            Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" style="background: rgba(76, 194, 255, 0.02);" id="howItWorks">
+      <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+          <div class="step-card">
             <div class="step-number">1</div>
-            <div class="step-title">Upload Photo</div>
-            <div class="step-desc">Take a clear, well-lit photo of your card</div>
+            <h3 class="step-title">Upload Photo</h3>
+            <p class="step-desc">Take a clear, well-lit photo of your card from above</p>
           </div>
-          <div class="step">
+          <div class="step-card">
             <div class="step-number">2</div>
-            <div class="step-title">Validate Quality</div>
-            <div class="step-desc">Our AI checks if the photo is acceptable for analysis</div>
+            <h3 class="step-title">Validate Quality</h3>
+            <p class="step-desc">AI checks if the photo is acceptable for analysis</p>
           </div>
-          <div class="step">
+          <div class="step-card">
             <div class="step-number">3</div>
-            <div class="step-title">Analyze Details</div>
-            <div class="step-desc">Machine learning models detect centering, defects, and condition</div>
+            <h3 class="step-title">Analyze Details</h3>
+            <p class="step-desc">Machine learning models detect centering, defects, and condition</p>
           </div>
-          <div class="step">
+          <div class="step-card">
             <div class="step-number">4</div>
-            <div class="step-title">Get Results</div>
-            <div class="step-desc">Receive grade projection, confidence scores, and market insights</div>
+            <h3 class="step-title">Get Results</h3>
+            <p class="step-desc">Receive grade projection, confidence scores, and market insights</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Grading Categories -->
-      <section style="margin: var(--space-48) 0;">
-        <h2 style="margin-bottom: var(--space-24);">Grade Components</h2>
-        <div class="features-grid">
-          <div class="feature-box">
-            <div class="feature-icon">🎯</div>
-            <div class="feature-title">Centering</div>
-            <div class="feature-desc">Measures alignment within PSA's 60/40 to 50/50 standards. Most critical factor in grade determination.</div>
-          </div>
-          <div class="feature-box">
-            <div class="feature-icon">✨</div>
-            <div class="feature-title">Surface</div>
-            <div class="feature-desc">Detects print spots, surface wear, scratches, and manufacturing defects.</div>
-          </div>
-          <div class="feature-box">
-            <div class="feature-icon">📌</div>
-            <div class="feature-title">Corners & Edges</div>
-            <div class="feature-desc">Analyzes wear, creasing, and rounding that impacts overall condition.</div>
-          </div>
-          <div class="feature-box">
-            <div class="feature-icon">🖼️</div>
-            <div class="feature-title">Print Quality</div>
-            <div class="feature-desc">Identifies print variations, miscuts, and manufacturing anomalies.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Supported Categories -->
-      <section style="margin: var(--space-48) 0;" id="categories">
-        <h2 style="margin-bottom: var(--space-24);">Supported Card Types</h2>
+    <!-- Grading Categories -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Grading Categories</h2>
         <div class="category-grid">
-          <div class="category-item">
-            <div class="category-icon">⚾</div>
-            <div class="category-name">Baseball</div>
+          <div class="category-card centering">
+            <div class="category-icon">🎯</div>
+            <h3 class="category-name">Centering</h3>
+            <p class="category-desc">Measures alignment within PSA's standards. The most critical factor for grade determination.</p>
           </div>
-          <div class="category-item">
-            <div class="category-icon">🏈</div>
-            <div class="category-name">Football</div>
+          <div class="category-card corners">
+            <div class="category-icon">🔶</div>
+            <h3 class="category-name">Corners</h3>
+            <p class="category-desc">Evaluates corner wear, rounding, and creasing that impacts condition.</p>
           </div>
-          <div class="category-item">
-            <div class="category-icon">🏀</div>
-            <div class="category-name">Basketball</div>
+          <div class="category-card edges">
+            <div class="category-icon">📌</div>
+            <h3 class="category-name">Edges</h3>
+            <p class="category-desc">Analyzes edge wear, spotting, and overall edge quality.</p>
           </div>
-          <div class="category-item">
-            <div class="category-icon">🏒</div>
-            <div class="category-name">Hockey</div>
-          </div>
-          <div class="category-item">
-            <div class="category-icon">⚽</div>
-            <div class="category-name">Soccer</div>
-          </div>
-          <div class="category-item">
-            <div class="category-icon">🎴</div>
-            <div class="category-name">Pokémon</div>
-          </div>
-          <div class="category-item">
-            <div class="category-icon">🏮</div>
-            <div class="category-name">One Piece</div>
-          </div>
-          <div class="category-item">
-            <div class="category-icon">🗡️</div>
-            <div class="category-name">MTG</div>
+          <div class="category-card surface">
+            <div class="category-icon">✨</div>
+            <h3 class="category-name">Surface</h3>
+            <p class="category-desc">Detects print spots, scratches, and manufacturing defects.</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Educational Content -->
-      <section style="margin: var(--space-48) 0;" id="guides">
-        <h2 style="margin-bottom: var(--space-24);">Learning Resources</h2>
+    <!-- Example Analysis Results -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Example Analysis Results</h2>
+        <div class="analysis-section">
+          <div class="analysis-header">
+            <div class="grade-estimate-large">9.5</div>
+            <p class="confidence-score">92% Confidence - Gem Mint Condition</p>
+          </div>
+
+          <div class="assessment-grid">
+            <div class="assessment-item">
+              <div class="assessment-label">Centering</div>
+              <div class="assessment-value">9.5</div>
+            </div>
+            <div class="assessment-item">
+              <div class="assessment-label">Corners</div>
+              <div class="assessment-value">9</div>
+            </div>
+            <div class="assessment-item">
+              <div class="assessment-label">Edges</div>
+              <div class="assessment-value">9</div>
+            </div>
+            <div class="assessment-item">
+              <div class="assessment-label">Surface</div>
+              <div class="assessment-value">9.5</div>
+            </div>
+          </div>
+
+          <div class="recommendation">
+            <div class="recommendation-title">✓ Recommendation: Submit for Grading</div>
+            <div class="recommendation-text">This card shows excellent condition across all metrics with strong centering and minimal surface imperfections. High likelihood of achieving a grade of 9-9.5 from professional graders. Market value of $8,500-$12,000 makes this a worthwhile submission.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Categories -->
+    <section class="section" style="background: rgba(76, 194, 255, 0.02);" id="categories">
+      <div class="container">
+        <h2 class="section-title">Supported Card Types</h2>
+        <div class="supported-grid">
+          <div class="supported-item">
+            <div class="supported-icon">⚾</div>
+            <div class="supported-name">Baseball</div>
+          </div>
+          <div class="supported-item">
+            <div class="supported-icon">🏈</div>
+            <div class="supported-name">Football</div>
+          </div>
+          <div class="supported-item">
+            <div class="supported-icon">🏀</div>
+            <div class="supported-name">Basketball</div>
+          </div>
+          <div class="supported-item">
+            <div class="supported-icon">🏒</div>
+            <div class="supported-name">Hockey</div>
+          </div>
+          <div class="supported-item">
+            <div class="supported-icon">🎴</div>
+            <div class="supported-name">Pokémon</div>
+          </div>
+          <div class="supported-item">
+            <div class="supported-icon">🃏</div>
+            <div class="supported-name">Trading Cards</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Educational Articles -->
+    <section class="section" id="learn">
+      <div class="container">
+        <h2 class="section-title">Learning Resources</h2>
         <div class="articles-grid">
           <div class="article-card">
             <div class="article-header">📖</div>
-            <div class="article-content">
-              <div class="article-meta">Beginner Guide</div>
-              <div class="article-title">Getting Started with Card Grading</div>
-              <div class="article-desc">Learn the fundamentals of card grading, PSA standards, and when to submit</div>
-              <a href="#" class="article-link">Read Guide →</a>
+            <div class="article-body">
+              <span class="article-category">Beginner</span>
+              <h3 class="article-title">Getting Started with Card Grading</h3>
+              <p class="article-desc">Learn the fundamentals of card grading, PSA standards, and when to submit your first cards for grading.</p>
+              <a href="#" class="article-link">Read →</a>
             </div>
           </div>
           <div class="article-card">
             <div class="article-header">🎯</div>
-            <div class="article-content">
-              <div class="article-meta">Advanced</div>
-              <div class="article-title">Centering Mastery</div>
-              <div class="article-desc">Deep dive into centering ratios, PSA thresholds, and measurement techniques</div>
-              <a href="#" class="article-link">Read Guide →</a>
+            <div class="article-body">
+              <span class="article-category">Advanced</span>
+              <h3 class="article-title">Centering Mastery</h3>
+              <p class="article-desc">Deep dive into centering ratios, PSA thresholds, measurement techniques, and how centering affects final grades.</p>
+              <a href="#" class="article-link">Read →</a>
             </div>
           </div>
           <div class="article-card">
             <div class="article-header">💎</div>
-            <div class="article-content">
-              <div class="article-meta">Market</div>
-              <div class="article-title">Maximizing Card Value</div>
-              <div class="article-desc">Strategies for assessing ROI and making smart grading submissions</div>
-              <a href="#" class="article-link">Read Guide →</a>
+            <div class="article-body">
+              <span class="article-category">Market</span>
+              <h3 class="article-title">Maximizing Card Value</h3>
+              <p class="article-desc">Strategies for assessing ROI, making smart grading submissions, and understanding market conditions.</p>
+              <a href="#" class="article-link">Read →</a>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Transparency -->
-      <section style="margin: var(--space-48) 0;">
+    <!-- Transparency Panel -->
+    <section class="section">
+      <div class="container">
         <div class="transparency-panel">
-          <h3 class="transparency-title">About Our Analysis</h3>
-          <ul class="transparency-list">
-            <li class="transparency-item"><strong>Machine Learning Powered:</strong> Our 4-model ensemble (YOLOv8, EfficientNet, Vision Transformer, Classical CV) votes on grade components for accuracy</li>
-            <li class="transparency-item"><strong>Grade Projections Only:</strong> GradeForge projections are estimates. Final grades are determined by professional graders at PSA, BGS, or other services</li>
-            <li class="transparency-item"><strong>Photo Quality Critical:</strong> Analysis accuracy depends on photo lighting, focus, and angle. Well-lit, centered photos produce best results</li>
-            <li class="transparency-item"><strong>Market Data Reference:</strong> ROI calculations use historical trends. Actual values vary based on demand, rarity, and market conditions</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- CTA + Upload -->
-      <section style="margin: var(--space-48) 0;" id="uploadSection">
-        <div class="upload-section" onclick="document.getElementById('fileInput').click()">
-          <div class="upload-icon">📸</div>
-          <div class="upload-title">Upload Your Card Photo</div>
-          <div class="upload-desc">JPG or PNG, 2-10MB, well-lit and in focus</div>
-          <button class="btn btn-primary">Choose File</button>
-          <input type="file" id="fileInput" class="upload-input" accept="image/*">
-        </div>
-
-        <div id="uploadStatus" style="margin-top: var(--space-24); display: none;"></div>
-        <div id="analysisResults" style="margin-top: var(--space-24); display: none;"></div>
-      </section>
-
-      <!-- FAQ -->
-      <section style="margin: var(--space-48) 0;" id="faq">
-        <h2 style="margin-bottom: var(--space-24);">Frequently Asked Questions</h2>
-
-        <div class="accordion">
-          <div class="accordion-item">
-            <button class="accordion-button" aria-expanded="false" onclick="toggleAccordion(this)">
-              How accurate is GradeForge's analysis?
-            </button>
-            <div class="accordion-content">
-              <div class="accordion-text">
-                Our 4-model ensemble achieves ~87% accuracy on grade predictions when compared to PSA grades. Accuracy depends heavily on photo quality. High-quality, well-lit photos taken straight-on produce the most reliable results.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button class="accordion-button" aria-expanded="false" onclick="toggleAccordion(this)">
-              Should I submit based on GradeForge's projection?
-            </button>
-            <div class="accordion-content">
-              <div class="accordion-text">
-                GradeForge projections are estimates to guide your decision. You should consider grading fees, market values, and your submission costs. We recommend using our Profitability Calculator alongside the grade projection to make submission decisions.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button class="accordion-button" aria-expanded="false" onclick="toggleAccordion(this)">
-              What card types do you support?
-            </button>
-            <div class="accordion-content">
-              <div class="accordion-text">
-                We support Baseball, Football, Basketball, Hockey, Soccer, Pokémon, One Piece, and Magic: The Gathering cards. The analysis adapts to card type to ensure accurate centering and defect detection.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button class="accordion-button" aria-expanded="false" onclick="toggleAccordion(this)">
-              Can I analyze multiple cards at once?
-            </button>
-            <div class="accordion-content">
-              <div class="accordion-text">
-                Yes! Our batch processing feature allows you to analyze up to 100 cards simultaneously. This is perfect for collection assessment and submission planning.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button class="accordion-button" aria-expanded="false" onclick="toggleAccordion(this)">
-              Is my photo data stored or shared?
-            </button>
-            <div class="accordion-content">
-              <div class="accordion-text">
-                We process your photos server-side for analysis but do not permanently store them. Photos are used only for generating your grade projection and are not shared with third parties.
-              </div>
-            </div>
+          <div class="transparency-content">
+            <h3 class="transparency-title">About Our Analysis</h3>
+            <ul class="transparency-list">
+              <li class="transparency-item"><strong>AI-Powered Analysis:</strong> Our 4-model ensemble (YOLOv8, EfficientNet, Vision Transformer, Classical CV) votes on grade components for accuracy.</li>
+              <li class="transparency-item"><strong>Projections Only:</strong> GradeForge projections are estimates. Final grades are determined by professional graders at PSA, BGS, or other services.</li>
+              <li class="transparency-item"><strong>Photo Quality Critical:</strong> Analysis accuracy depends on photo lighting, focus, and angle. Well-lit, centered photos produce best results.</li>
+              <li class="transparency-item"><strong>Market Data Reference:</strong> ROI calculations use historical trends. Actual values vary based on demand, rarity, and market conditions.</li>
+              <li class="transparency-item"><strong>No Data Storage:</strong> We process your photos for analysis but do not permanently store them or share with third parties.</li>
+              <li class="transparency-item"><strong>Continuous Improvement:</strong> Our models improve over time as we analyze more cards and compare with professional grading results.</li>
+              <li class="transparency-item"><strong>Grade Variance:</strong> Even professional graders can vary by ±0.5 grades. Our AI achieves ~87% accuracy compared to PSA grades.</li>
+            </ul>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="section" id="uploadSection" style="background: rgba(76, 194, 255, 0.02);">
+      <div class="container">
+        <h2 class="section-title">Analyze Your Cards Now</h2>
+        <div style="max-width: 600px; margin: 0 auto;">
+          <div style="background: white; border: 2px dashed rgba(76, 194, 255, 0.3); border-radius: 16px; padding: var(--space-40); text-align: center; cursor: pointer; transition: all 0.3s ease;" onclick="document.getElementById('fileInput').click()" id="uploadZone">
+            <div style="font-size: 3rem; margin-bottom: var(--space-16);">📸</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-12);">Upload Card Photo</h3>
+            <p style="color: var(--color-text-muted); margin-bottom: var(--space-16);">JPG or PNG, 2-10MB, well-lit and in focus</p>
+            <button class="btn btn-primary" style="pointer-events: none;">Choose File</button>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+          </div>
+          <div id="uploadStatus" style="margin-top: var(--space-24); display: none;"></div>
+          <div id="analysisResults" style="margin-top: var(--space-24); display: none;"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -926,14 +1725,14 @@
         <div class="footer-section">
           <h4>Tools</h4>
           <a href="#tools">Centering Calculator</a>
-          <a href="#tools">Profitability Tool</a>
+          <a href="#tools">Profitability Calculator</a>
           <a href="#tools">Market Intelligence</a>
           <a href="#tools">Batch Analysis</a>
         </div>
 
         <div class="footer-section">
           <h4>Resources</h4>
-          <a href="#guides">Learning Guides</a>
+          <a href="#learn">Learning Guides</a>
           <a href="#categories">Card Types</a>
           <a href="#faq">FAQ</a>
         </div>
@@ -950,7 +1749,7 @@
           <h4>Connect</h4>
           <a href="#">Twitter</a>
           <a href="#">Discord</a>
-          <a href="#">Reddit</a>
+          <a href="#">GitHub</a>
         </div>
       </div>
 
@@ -961,35 +1760,161 @@
   </footer>
 
   <script>
-    // Mobile menu toggle
+    // ===== MOBILE MENU TOGGLE =====
     const menuToggle = document.getElementById('menuToggle');
     const navMenu = document.getElementById('navMenu');
 
     menuToggle.addEventListener('click', () => {
       navMenu.classList.toggle('open');
+      menuToggle.classList.toggle('open');
     });
 
-    // Close menu on nav click
     document.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('open');
+        menuToggle.classList.remove('open');
       });
     });
 
-    // Accordion toggle
-    function toggleAccordion(button) {
-      const isOpen = button.getAttribute('aria-expanded') === 'true';
-      button.setAttribute('aria-expanded', !isOpen);
+    // ===== GRADING CHALLENGE GAME =====
+    const questions = [
+      {
+        image: '🎴',
+        question: 'What centering ratio do you see?',
+        options: ['60/40 - Near Perfect', '70/30 - Off-Center', '50/50 - Perfectly Centered', '55/45 - Slightly Off'],
+        correct: 0,
+        explanation: 'This card shows excellent 60/40 centering, which is within PSA\'s near-perfect standard.'
+      },
+      {
+        image: '🎴',
+        question: 'What surface condition do you notice?',
+        options: ['Pristine - No visible wear', 'Minor spotting', 'Significant creasing', 'Heavy print spots'],
+        correct: 0,
+        explanation: 'The surface is pristine with no visible defects or wear.'
+      },
+      {
+        image: '🎴',
+        question: 'What corners do you observe?',
+        options: ['Sharp and perfect', 'Slight rounding', 'Heavy rounding', 'Creased'],
+        correct: 0,
+        explanation: 'The corners show sharp, well-defined edges typical of high-grade cards.'
+      },
+      {
+        image: '🎴',
+        question: 'What would be the estimated grade?',
+        options: ['9.5 (Gem Mint)', '9 (Mint)', '8.5 (Near Mint)', '8 (Excellent)'],
+        correct: 0,
+        explanation: 'Based on excellent centering, pristine surface, and sharp corners, this card grades 9.5.'
+      },
+      {
+        image: '🎴',
+        question: 'Should you submit this card for professional grading?',
+        options: ['Yes - High return potential', 'Maybe - Wait for card value increase', 'No - Not worth the fees', 'Only if card is rare'],
+        correct: 0,
+        explanation: 'Yes! Cards with this condition and centering typically have excellent grading and market potential.'
+      }
+    ];
 
-      const content = button.nextElementSibling;
-      if (!isOpen) {
-        content.classList.add('open');
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    function loadQuestion() {
+      answered = false;
+      const q = questions[currentQuestion];
+
+      document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      document.getElementById('cardSample').textContent = q.image;
+      document.getElementById('questionText').textContent = q.question;
+
+      for (let i = 0; i < 5; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < currentQuestion) {
+          dot.classList.add('completed');
+          dot.classList.remove('active');
+        } else if (i === currentQuestion) {
+          dot.classList.remove('completed');
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('completed', 'active');
+        }
+      }
+
+      const optionsDiv = document.getElementById('gameOptions');
+      optionsDiv.innerHTML = '';
+      q.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'option-button';
+        button.textContent = option;
+        button.onclick = () => selectOptionByIndex(index);
+        optionsDiv.appendChild(button);
+      });
+
+      document.getElementById('feedbackArea').innerHTML = '';
+      document.getElementById('nextButton').style.display = 'none';
+      document.getElementById('restartButton').style.display = 'none';
+    }
+
+    function selectOptionByIndex(index) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const isCorrect = index === q.correct;
+
+      const buttons = document.querySelectorAll('.option-button');
+      const selectedButton = buttons[index];
+
+      if (isCorrect) {
+        score++;
+        selectedButton.classList.add('correct');
+        document.getElementById('feedbackArea').innerHTML = `
+          <div class="feedback-message feedback-correct">
+            ✓ Correct! ${q.explanation}
+          </div>
+        `;
       } else {
-        content.classList.remove('open');
+        selectedButton.classList.add('incorrect');
+        buttons[q.correct].classList.add('correct');
+        document.getElementById('feedbackArea').innerHTML = `
+          <div class="feedback-message feedback-incorrect">
+            ✗ Not quite. ${q.explanation}
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('.option-button').forEach(btn => {
+        btn.style.pointerEvents = 'none';
+        btn.style.opacity = '0.5';
+      });
+
+      if (currentQuestion < questions.length - 1) {
+        document.getElementById('nextButton').style.display = 'block';
+      } else {
+        document.getElementById('restartButton').style.display = 'block';
+        document.getElementById('restartButton').textContent = `Finish - Score: ${score}/${questions.length}`;
       }
     }
 
-    // File upload handler
+    function selectOption(button) {
+      const buttons = Array.from(document.querySelectorAll('.option-button'));
+      selectOptionByIndex(buttons.indexOf(button));
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      loadQuestion();
+    }
+
+    function restartGame() {
+      currentQuestion = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    loadQuestion();
+
+    // ===== FILE UPLOAD HANDLER =====
     const fileInput = document.getElementById('fileInput');
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -997,7 +1922,7 @@
 
       const uploadStatus = document.getElementById('uploadStatus');
       uploadStatus.style.display = 'block';
-      uploadStatus.innerHTML = `<div style="text-align: center; color: var(--color-primary);">Analyzing your card...</div>`;
+      uploadStatus.innerHTML = `<div style="text-align: center; color: var(--color-primary); font-weight: 600;">📸 Analyzing your card...</div>`;
 
       const formData = new FormData();
       formData.append('file', file);
@@ -1013,7 +1938,7 @@
         const data = await response.json();
         displayResults(data);
       } catch (error) {
-        uploadStatus.innerHTML = `<div style="color: var(--color-error); text-align: center;">Error analyzing photo: ${error.message}</div>`;
+        uploadStatus.innerHTML = `<div style="color: #d93025; text-align: center; padding: var(--space-16); background: rgba(217, 48, 37, 0.1); border-radius: 8px; border: 1px solid rgba(217, 48, 37, 0.3);">❌ Error analyzing photo: ${error.message}</div>`;
       }
     });
 
@@ -1023,30 +1948,16 @@
 
       const grade = data.g?.projection?.grade_projection?.grade || 'N/A';
       const confidence = data.g?.projection?.grade_projection?.confidence || 'N/A';
-      const findings = data.findings || [];
-
-      let findingsHTML = '';
-      if (findings.length > 0) {
-        findingsHTML = '<h4>Detected Issues:</h4><ul style="list-style: none; padding: 0;">';
-        findings.slice(0, 5).forEach(f => {
-          findingsHTML += `<li style="padding: 8px 0; border-bottom: 1px solid rgba(76,194,255,0.1);">
-            <strong>${f.finding_type}</strong>: ${f.description}
-            ${f.severity ? ` <span style="color: var(--color-primary);">(${f.severity})</span>` : ''}
-          </li>`;
-        });
-        findingsHTML += '</ul>';
-      }
 
       resultsDiv.innerHTML = `
-        <div style="background: var(--color-surface); border: 1px solid rgba(76,194,255,0.2); border-radius: var(--radius-lg); padding: var(--space-24);">
-          <h3>Analysis Results</h3>
-          <div style="font-size: 2.5rem; font-weight: 700; color: var(--color-primary); margin: var(--space-16) 0;">
+        <div style="background: white; border: 1px solid rgba(76, 194, 255, 0.2); border-radius: 16px; padding: var(--space-32);">
+          <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-16);">Analysis Results</h3>
+          <div style="font-size: 3rem; font-weight: 900; background: linear-gradient(110deg, #0B8A6C 0%, #299AD0 25%, #538BED 45%, #966FFE 70%, #DF6BAD 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-align: center; margin: var(--space-24) 0;">
             ${grade}
           </div>
-          <p style="color: var(--color-text-muted);">Confidence: ${confidence}%</p>
-          ${findingsHTML}
-          <div style="margin-top: var(--space-24); font-size: var(--font-size-sm); color: var(--color-text-muted);">
-            <em>Note: This is an AI projection. Final grades are determined by professional grading services.</em>
+          <p style="text-align: center; color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: var(--space-24);">Confidence: ${confidence}%</p>
+          <div style="font-size: 0.9rem; color: var(--color-text-muted); font-style: italic; text-align: center;">
+            Note: This is an AI projection. Final grades are determined by professional grading services.
           </div>
         </div>
       `;
@@ -1054,6 +1965,17 @@
       document.getElementById('uploadStatus').style.display = 'none';
       resultsDiv.scrollIntoView({ behavior: 'smooth' });
     }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href !== '#' && document.querySelector(href)) {
+          e.preventDefault();
+          document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
   </script>
 </body>
 </html>
