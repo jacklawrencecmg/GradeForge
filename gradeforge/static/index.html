@@ -2005,6 +2005,27 @@
       resultsDiv.scrollIntoView({ behavior: 'smooth' });
     }
 
+        // ===== GRADING TOOLS =====
+    function calculateCentering() {
+      const left = parseFloat(document.getElementById('centeringLeft')?.value || 0);
+      const right = parseFloat(document.getElementById('centeringRight')?.value || 0);
+      
+      fetch('/api/grading-tools/centering?left_border=' + left + '&right_border=' + right)
+        .then(r => r.json())
+        .then(data => {
+          if (data.data) {
+            const result = data.data;
+            const viz = result.visualization;
+            document.getElementById('centeringResult').innerHTML = 
+              '<div style="padding: var(--space-16); background: rgba(76, 194, 255, 0.05); border-radius: 8px;">' +
+              '<div style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary);">' + result.ratio + '</div>' +
+              '<div style="margin-top: var(--space-12); font-size: 0.95rem; color: var(--color-text-muted);">' + result.assessment.description + '</div>' +
+              '</div>';
+          }
+        })
+        .catch(err => console.error('Error:', err));
+    }
+
     // Smooth scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
